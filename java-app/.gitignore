@@ -1,0 +1,17 @@
+# Maven build output
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# Logs and IDE files
+*.log
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
