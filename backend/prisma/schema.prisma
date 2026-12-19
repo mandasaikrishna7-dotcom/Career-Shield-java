@@ -1,0 +1,298 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum UserRole {
+  STUDENT
+  RECRUITER
+  ADMIN
+}
+
+enum SkillCategory {
+  TECHNICAL
+  SOFT
+  TOOL
+  CERTIFICATION
+}
+
+enum SkillRequirementType {
+  REQUIRED
+  OPTIONAL
+}
+
+enum ApplicationStatus {
+  APPLIED
+  UNDER_REVIEW
+  SHORTLISTED
+  INTERVIEW_SCHEDULED
+  SELECTED
+  REJECTED
+}
+
+enum JobStatus {
+  ACTIVE
+  PAUSED
+  CLOSED
+  REMOVED
+}
+
+enum ResourceDifficulty {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum PriorityLevel {
+  HIGH
+  MEDIUM
+  LOW
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  fullName     String
+  role         UserRole @default(STUDENT)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  studentProfile   StudentProfile?
+  recruiterProfile RecruiterProfile?
+  notifications    Notification[]
+
+  @@index([role])
+  @@map("Users")
+}
+
+model StudentProfile {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  headline          String?
+  bio               String?
+  phone             String?
+  location          String?
+  university        String?
+  degree            String?
+  major             String?
+  graduationYear    Int?
+  gpa               Float?
+  targetRole        String?
+  technicalSkills   String[] @default([])
+  softSkills        String[] @default([])
+  certifications    String[] @default([])
+  projects          Json     @default("[]")
+  workExperience    Json     @default("[]")
+  educationDetails  Json     @default("[]")
+  githubUrl         String?
+  linkedinUrl       String?
+  portfolioUrl      String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  resumes      Resume[]
+  applications Application[]
+  savedJobs    SavedJob[]
+
+  @@map("StudentProfiles")
+}
+
+model Company {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  industry    String
+  website     String?
+  location    String
+  size        String?
+  description String?
+  logoUrl     String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  recruiters RecruiterProfile[]
+  jobs       Job[]
+
+  @@map("Companies")
+}
+
+model RecruiterProfile {
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  companyId   String
+  jobTitle    String
+  phone       String?
+  linkedinUrl String?
+  verified    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  company Company @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  jobs    Job[]
+
+  @@map("RecruiterProfiles")
+}
+
+model Resume {
+  id                    String   @id @default(cuid())
+  studentProfileId      String
+  fileName              String
+  fileType              String
+  fileSizeBytes         Int
+  rawText               String
+  parsedContact         Json     @default("{}")
+  parsedEducation       Json     @default("[]")
+  parsedProjects        Json     @default("[]")
+  parsedExperience      Json     @default("[]")
+  parsedCertifications  String[] @default([])
+  missingSkills         String[] @default([])
+  strengths             String[] @default([])
+  weaknesses            String[] @default([])
+  suggestions           String[] @default([])
+  qualityScore          Int      @default(0)
+  analysisProvider      String   @default("rule-based")
+  createdAt             DateTime @default(now())
+
+  studentProfile  StudentProfile   @relation(fields: [studentProfileId], references: [id], onDelete: Cascade)
+  extractedSkills ExtractedSkill[]
+
+  @@index([studentProfileId])
+  @@map("Resumes")
+}
+
+model ExtractedSkill {
+  id         String        @id @default(cuid())
+  resumeId   String
+  name       String
+  category   SkillCategory @default(TECHNICAL)
+  confidence Float         @default(0.85)
+  createdAt  DateTime      @default(now())
+
+  resume Resume @relation(fields: [resumeId], references: [id], onDelete: Cascade)
+
+  @@index([resumeId])
+  @@index([name])
+  @@map("ExtractedSkills")
+}
+
+model Job {
+  id                String    @id @default(cuid())
+  recruiterId       String
+  companyId         String
+  title             String
+  description       String
+  location          String
+  workMode          String    @default("Hybrid")
+  employmentType    String    @default("Full-time")
+  experienceLevel   String    @default("Entry Level")
+  minEducation      String?   @default("Bachelor's")
+  minExperienceYrs  Float     @default(0)
+  salaryMin         Int?
+  salaryMax         Int?
+  currency          String    @default("USD")
+  status            JobStatus @default(ACTIVE)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  recruiter    RecruiterProfile @relation(fields: [recruiterId], references: [id], onDelete: Cascade)
+  company      Company          @relation(fields: [companyId], references: [id], onDelete: Cascade)
+  skills       JobSkill[]
+  applications Application[]
+  savedBy      SavedJob[]
+
+  @@index([status])
+  @@index([companyId])
+  @@map("Jobs")
+}
+
+model JobSkill {
+  id              String               @id @default(cuid())
+  jobId           String
+  skillName       String
+  requirementType SkillRequirementType @default(REQUIRED)
+  category        SkillCategory        @default(TECHNICAL)
+  priority        PriorityLevel        @default(HIGH)
+
+  job Job @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, skillName])
+  @@index([skillName])
+  @@map("JobSkills")
+}
+
+model Application {
+  id              String            @id @default(cuid())
+  jobId           String
+  studentId       String
+  status          ApplicationStatus @default(APPLIED)
+  matchScore      Int               @default(0)
+  matchedSkills   String[]          @default([])
+  missingSkills   String[]          @default([])
+  matchExplanation String?
+  coverNote       String?
+  recruiterNotes  String?
+  appliedAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  job     Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, studentId])
+  @@index([status])
+  @@map("Applications")
+}
+
+model SavedJob {
+  id        String   @id @default(cuid())
+  jobId     String
+  studentId String
+  savedAt   DateTime @default(now())
+
+  job     Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  student StudentProfile @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([jobId, studentId])
+  @@map("SavedJobs")
+}
+
+model LearningResource {
+  id             String             @id @default(cuid())
+  skillName      String
+  title          String
+  provider       String
+  url            String
+  difficulty     ResourceDifficulty @default(BEGINNER)
+  importance     PriorityLevel      @default(HIGH)
+  topics         String[]           @default([])
+  estimatedHours Int                @default(6)
+  sequenceOrder  Int                @default(1)
+  description    String?
+  createdAt      DateTime           @default(now())
+
+  @@index([skillName])
+  @@map("LearningResources")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("INFO")
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@map("Notifications")
+}
