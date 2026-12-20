@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Saved Jobs')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('saved-jobs', 'Bookmarked Roles', ~{::section})}">
+  <section>
+    <div th:if="${#lists.isEmpty(savedJobs)}" class="ox-card p-5 text-center">
+      <h3 class="h5 fw-bold">No Saved Jobs Yet</h3>
+      <p class="small ox-text-secondary mb-3">Bookmark roles from Recommended Jobs to compare requirements before applying.</p>
+      <a th:href="@{/student/jobs}" class="btn btn-ox-yellow btn-sm">Explore Matched Jobs</a>
+    </div>
+
+    <div class="row g-4">
+      <div th:each="item : ${savedJobs}" class="col-md-6">
+        <div class="ox-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <div class="ox-kicker" style="color:#FFD500;" th:text="${item.job().company.name}">Company</div>
+                <h3 class="h5 fw-bold mb-1" th:text="${item.job().title}">Role</h3>
+                <div class="small ox-text-muted" th:text="${item.job().location + ' · ' + item.job().workMode}">Location</div>
+              </div>
+              <span class="ox-badge ox-badge-green" th:text="${item.match().matchScore() + '% Match'}">90%</span>
+            </div>
+            <p class="small ox-text-secondary mt-2 mb-3" th:text="${item.job().description}">Description</p>
+          </div>
+          <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color:var(--border-subtle) !important;">
+            <form th:action="@{/student/jobs/unsave}" method="post">
+              <input type="hidden" name="jobId" th:value="${item.job().id}" />
+              <input type="hidden" name="redirectTo" value="/student/saved-jobs" />
+              <button type="submit" class="btn btn-ox-danger btn-sm">Remove</button>
+            </form>
+            <span th:if="${item.applicationStatus() != null}"
+                  class="ox-badge"
+                  th:classappend="${item.applicationStatus().name() == 'SHORTLISTED' or item.applicationStatus().name() == 'SELECTED'} ? ' ox-badge-green' : (${item.applicationStatus().name() == 'REJECTED'} ? ' ox-badge-pink' : (${item.applicationStatus().name() == 'INTERVIEW_SCHEDULED'} ? ' ox-badge-yellow' : ' ox-badge-blue'))"
+                  th:text="${item.applicationStatus().name()}">APPLIED</span>
+            <form th:if="${item.applicationStatus() == null}" th:action="@{/student/jobs/apply}" method="post">
+              <input type="hidden" name="jobId" th:value="${item.job().id}" />
+              <input type="hidden" name="redirectTo" value="/student/saved-jobs" />
+              <button type="submit" class="btn btn-ox-blue btn-sm">Apply Now</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

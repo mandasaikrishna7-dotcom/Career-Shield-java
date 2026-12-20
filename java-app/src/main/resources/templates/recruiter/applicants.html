@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Applicant Pipeline')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('applicants', 'Candidate Applicant Pipeline', ~{::section})}">
+  <section>
+    <!-- Job & Status Filter -->
+    <form th:action="@{/recruiter/applicants}" method="get" class="ox-card p-3 mb-4 row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-muted">Filter by Job Posting</label>
+        <select name="jobId" class="form-select">
+          <option value="">All My Job Postings</option>
+          <option th:each="j : ${jobs}" th:value="${j.id}" th:text="${j.title}" th:selected="${selectedJobId == j.id}">Job</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label ox-kicker ox-text-muted">Application Status</label>
+        <select name="status" class="form-select">
+          <option value="ALL" th:selected="${selectedStatus == 'ALL'}">All Statuses</option>
+          <option th:each="st : ${allStatuses}" th:value="${st.name()}" th:text="${st.name()}" th:selected="${selectedStatus == st.name()}">STATUS</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-ox-yellow flex-grow-1">Apply Filter</button>
+        <a th:if="${!#strings.isEmpty(selectedJobId) or selectedStatus != 'ALL'}" th:href="@{/recruiter/applicants}" class="btn btn-ox-outline">Reset</a>
+      </div>
+    </form>
+
+    <div th:if="${#lists.isEmpty(applicants)}" class="ox-card p-5 text-center small ox-text-muted">
+      No candidate applications found for the selected filter.
+    </div>
+
+    <div class="d-flex flex-column gap-3">
+      <div th:each="app : ${applicants}" class="ox-card p-4">
+        <div class="row g-3 align-items-center">
+          <div class="col-lg-5">
+            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+              <span class="ox-badge ox-badge-yellow" th:text="${app.matchScore + '% MATCH'}">91% MATCH</span>
+              <span class="ox-badge"
+                    th:classappend="${app.status.name() == 'SHORTLISTED' or app.status.name() == 'SELECTED'} ? ' ox-badge-green' : (${app.status.name() == 'REJECTED'} ? ' ox-badge-pink' : (${app.status.name() == 'INTERVIEW_SCHEDULED'} ? ' ox-badge-yellow' : ' ox-badge-blue'))"
+                    th:text="${app.status.name()}">APPLIED</span>
+            </div>
+            <h3 class="h5 fw-bold mb-1" th:text="${app.student.user.fullName}">Candidate</h3>
+            <div class="small ox-text-secondary mb-2">
+              <span th:text="${app.student.user.email}">email</span> &middot;
+              <span th:text="${app.job.title}">Role</span>
+            </div>
+            <div class="small ox-text-muted mb-2" th:text="${app.matchExplanation}">Explanation</div>
+            <a th:href="@{/recruiter/applicants/{id}(id=${app.id})}" class="btn btn-ox-outline btn-sm">
+              <i class="bi bi-person-vcard me-1"></i> View Profile &amp; Resume
+            </a>
+          </div>
+
+          <div class="col-lg-3">
+            <div class="ox-kicker ox-text-muted mb-1">MATCHED / MISSING</div>
+            <div class="d-flex flex-wrap gap-1">
+              <span th:each="ms : ${app.matchedSkills}" class="ox-badge ox-badge-green" th:text="${ms}">Matched</span>
+              <span th:each="gapSk : ${app.missingSkills}" class="ox-badge ox-badge-pink" th:text="${'- ' + gapSk}">Missing</span>
+            </div>
+          </div>
+
+          <div class="col-lg-4">
+            <form th:action="@{/recruiter/applicants/{id}/status(id=${app.id})}" method="post" class="d-flex flex-column gap-2">
+              <input type="hidden" name="selectedJobId" th:value="${selectedJobId}" />
+              <div class="d-flex gap-2">
+                <select name="status" class="form-select form-select-sm">
+                  <option th:each="st : ${allStatuses}" th:value="${st}" th:text="${st.name()}" th:selected="${app.status == st}">STATUS</option>
+                </select>
+                <button type="submit" class="btn btn-ox-green btn-sm">Update</button>
+              </div>
+              <input type="text" name="recruiterNotes" class="form-control form-control-sm"
+                     th:value="${app.recruiterNotes}" placeholder="Evaluator feedback notes..." />
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

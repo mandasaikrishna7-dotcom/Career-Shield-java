@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Admin User Management')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('users', 'Platform User Governance', ~{::section})}">
+  <section>
+    <!-- Filter & Search -->
+    <form th:action="@{/admin/users}" method="get" class="ox-card p-3 mb-4 row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label ox-kicker ox-text-muted">Search Name or Email</label>
+        <input type="text" name="q" class="form-control" th:value="${q}" placeholder="e.g. Aarav, apexcloud, @university.edu..." />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label ox-kicker ox-text-muted">Filter by Role</label>
+        <select name="role" class="form-select">
+          <option value="ALL" th:selected="${selectedRole == 'ALL'}">All Roles</option>
+          <option value="STUDENT" th:selected="${selectedRole == 'STUDENT'}">Students</option>
+          <option value="RECRUITER" th:selected="${selectedRole == 'RECRUITER'}">Recruiters</option>
+          <option value="ADMIN" th:selected="${selectedRole == 'ADMIN'}">Admins</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-ox-yellow flex-grow-1">Filter</button>
+        <a th:if="${!#strings.isEmpty(q) or (selectedRole != null and selectedRole != 'ALL')}" th:href="@{/admin/users}" class="btn btn-ox-outline">Reset</a>
+      </div>
+    </form>
+
+    <div class="ox-card overflow-hidden">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color:var(--border-subtle) !important;">
+        <span class="ox-kicker" style="color:#FFD500;">REGISTERED PLATFORM ACCOUNTS</span>
+        <span class="ox-badge ox-badge-blue" th:text="${users.size() + ' Showing'}">0 Showing</span>
+      </div>
+      <div th:if="${#lists.isEmpty(users)}" class="p-5 text-center small ox-text-muted">
+        No accounts matched the current search or role filter.
+      </div>
+      <div th:if="${!#lists.isEmpty(users)}" class="table-responsive">
+        <table class="table-ox">
+          <thead>
+            <tr>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="u : ${users}">
+              <td class="fw-bold" th:text="${u.fullName}">Name</td>
+              <td class="font-mono small" th:text="${u.email}">email</td>
+              <td>
+                <span class="ox-badge"
+                      th:classappend="${u.role.name() == 'ADMIN'} ? ' ox-badge-pink' : (${u.role.name() == 'RECRUITER'} ? ' ox-badge-blue' : ' ox-badge-yellow')"
+                      th:text="${u.role.name()}">ROLE</span>
+              </td>
+              <td>
+                <span class="ox-badge"
+                      th:classappend="${u.active} ? ' ox-badge-green' : ' ox-badge-pink'"
+                      th:text="${u.active ? 'ACTIVE' : 'SUSPENDED'}">ACTIVE</span>
+              </td>
+              <td>
+                <div class="d-flex gap-2" th:if="${u.role.name() != 'ADMIN'}">
+                  <form th:action="@{/admin/users/{id}/toggle(id=${u.id})}" method="post">
+                    <button type="submit" class="btn btn-ox-outline btn-sm"
+                            th:text="${u.active ? 'Suspend' : 'Activate'}">Toggle</button>
+                  </form>
+                  <form th:action="@{/admin/users/{id}/delete(id=${u.id})}" method="post"
+                        onsubmit="return confirm('Permanently delete this user and profile?');">
+                    <button type="submit" class="btn btn-ox-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+                <span th:if="${u.role.name() == 'ADMIN'}" class="small ox-text-muted">Protected</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

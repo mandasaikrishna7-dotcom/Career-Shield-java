@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Applications Tracker')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('applications', 'Application Status Tracker', ~{::section})}">
+  <section>
+    <div th:if="${#lists.isEmpty(applications)}" class="ox-card p-5 text-center">
+      <h3 class="h5 fw-bold">No Applications Submitted Yet</h3>
+      <p class="small ox-text-secondary mb-3">Apply directly from Recommended Jobs to begin tracking recruiter review stages.</p>
+      <a th:href="@{/student/jobs}" class="btn btn-ox-yellow btn-sm">Browse Open Positions</a>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(applications)}" class="ox-card overflow-hidden">
+      <div class="table-responsive">
+        <table class="table-ox">
+          <thead>
+            <tr>
+              <th>Role &amp; Company</th>
+              <th>Match Score</th>
+              <th>Status</th>
+              <th>Matched Skills</th>
+              <th>Recruiter Feedback</th>
+              <th>Applied</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="app : ${applications}">
+              <td>
+                <div class="fw-bold" th:text="${app.job.title}">Role</div>
+                <div class="small ox-text-muted" th:text="${app.job.company.name + ' · ' + app.job.location}">Company</div>
+              </td>
+              <td>
+                <span class="ox-badge ox-badge-yellow" th:text="${app.matchScore + '%'}">90%</span>
+              </td>
+              <td>
+                <span class="ox-badge"
+                      th:classappend="${app.status.name() == 'SHORTLISTED' or app.status.name() == 'SELECTED'} ? ' ox-badge-green' : (${app.status.name() == 'REJECTED'} ? ' ox-badge-pink' : (${app.status.name() == 'INTERVIEW_SCHEDULED'} ? ' ox-badge-yellow' : ' ox-badge-blue'))"
+                      th:text="${app.status.name()}">APPLIED</span>
+              </td>
+              <td>
+                <div class="d-flex flex-wrap gap-1">
+                  <span th:each="sk : ${app.matchedSkills}" class="ox-badge ox-badge-green" th:text="${sk}">Skill</span>
+                </div>
+              </td>
+              <td class="small ox-text-secondary" th:text="${app.recruiterNotes != null ? app.recruiterNotes : 'Under evaluation'}">Notes</td>
+              <td class="small font-mono ox-text-muted" th:text="${#temporals.format(app.appliedAt, 'MMM dd, yyyy')}">Dec 20, 2026</td>
+              <td>
+                <form th:if="${app.status.name() != 'SELECTED' and app.status.name() != 'REJECTED'}"
+                      th:action="@{/student/applications/{id}/withdraw(id=${app.id})}" method="post"
+                      onsubmit="return confirm('Withdraw this application?');">
+                  <button type="submit" class="btn btn-ox-danger btn-sm">Withdraw</button>
+                </form>
+                <span th:if="${app.status.name() == 'SELECTED' or app.status.name() == 'REJECTED'}" class="small ox-text-muted">Closed</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head(${editMode ? 'Edit Job Posting' : 'Post New Job'})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell(${activeNav != null ? activeNav : 'new-job'}, ${editMode ? 'Edit Job Specification' : 'Publish New Job'}, ~{::section})}">
+  <section style="max-width:860px;">
+    <div class="ox-card p-4 p-md-5">
+      <div class="ox-kicker" style="color:#FFD500;" th:text="${recruiter.company.name}">Company</div>
+      <h2 class="h4 fw-bold mt-1 mb-4" th:text="${editMode ? 'Update Role &amp; Skill Matrix' : 'Create Job Posting'}">Create Job</h2>
+
+      <form th:action="@{/recruiter/jobs/save}" method="post" class="row g-3">
+        <input type="hidden" name="existingJobId" th:if="${editMode}" th:value="${job.id}" />
+
+        <div class="col-md-8">
+          <label class="form-label ox-kicker ox-text-secondary">Job Title *</label>
+          <input type="text" name="title" class="form-control" required th:value="${job.title}" placeholder="Software Engineer I — Full Stack Platform" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label ox-kicker ox-text-secondary">Status</label>
+          <select name="status" class="form-select">
+            <option value="ACTIVE" th:selected="${job.status != null and job.status.name() == 'ACTIVE'}">ACTIVE</option>
+            <option value="PAUSED" th:selected="${job.status != null and job.status.name() == 'PAUSED'}">PAUSED</option>
+            <option value="CLOSED" th:selected="${job.status != null and job.status.name() == 'CLOSED'}">CLOSED</option>
+          </select>
+        </div>
+
+        <div class="col-md-4">
+          <label class="form-label ox-kicker ox-text-secondary">Location *</label>
+          <input type="text" name="location" class="form-control" required th:value="${job.location}" placeholder="San Francisco, CA" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label ox-kicker ox-text-secondary">Work Mode</label>
+          <select name="workMode" class="form-select">
+            <option value="Hybrid" th:selected="${job.workMode == 'Hybrid'}">Hybrid</option>
+            <option value="Remote" th:selected="${job.workMode == 'Remote'}">Remote</option>
+            <option value="On-site" th:selected="${job.workMode == 'On-site'}">On-site</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label ox-kicker ox-text-secondary">Employment Type</label>
+          <select name="employmentType" class="form-select">
+            <option value="Full-time" th:selected="${job.employmentType == 'Full-time'}">Full-time</option>
+            <option value="Internship" th:selected="${job.employmentType == 'Internship'}">Internship</option>
+            <option value="Contract" th:selected="${job.employmentType == 'Contract'}">Contract</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label ox-kicker ox-text-secondary">Experience Level</label>
+          <select name="experienceLevel" class="form-select">
+            <option value="Internship" th:selected="${job.experienceLevel == 'Internship'}">Internship</option>
+            <option value="Entry Level" th:selected="${job.experienceLevel == 'Entry Level'}">Entry Level</option>
+            <option value="Mid Level" th:selected="${job.experienceLevel == 'Mid Level'}">Mid Level</option>
+            <option value="Senior" th:selected="${job.experienceLevel == 'Senior'}">Senior</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label ox-kicker ox-text-secondary">Min Education</label>
+          <input type="text" name="minEducation" class="form-control" th:value="${job.minEducation}" placeholder="Bachelor's" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label ox-kicker ox-text-secondary">Min Yrs</label>
+          <input type="number" step="0.5" name="minExperienceYrs" class="form-control" th:value="${job.minExperienceYrs}" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label ox-kicker ox-text-secondary">Salary Min</label>
+          <input type="number" name="salaryMin" class="form-control" th:value="${job.salaryMin}" placeholder="110000" />
+        </div>
+        <div class="col-md-2">
+          <label class="form-label ox-kicker ox-text-secondary">Salary Max</label>
+          <input type="number" name="salaryMax" class="form-control" th:value="${job.salaryMax}" placeholder="145000" />
+        </div>
+
+        <div class="col-12">
+          <label class="form-label ox-kicker ox-text-secondary">Role Description *</label>
+          <textarea name="description" rows="4" class="form-control" required th:text="${job.description}"
+                    placeholder="Describe responsibilities, technical stack, and team impact..."></textarea>
+        </div>
+
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Required Skills (2x match weight, comma-separated)</label>
+          <input type="text" name="requiredSkillsCsv" class="form-control" th:value="${requiredSkillsCsv}"
+                 placeholder="Java, Spring Boot, PostgreSQL, REST APIs" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Optional / Bonus Skills (comma-separated)</label>
+          <input type="text" name="optionalSkillsCsv" class="form-control" th:value="${optionalSkillsCsv}"
+                 placeholder="Docker, Kubernetes, AWS" />
+        </div>
+
+        <div class="col-12 pt-3 d-flex gap-2">
+          <button type="submit" class="btn btn-ox-yellow" th:text="${editMode ? 'Save Changes' : 'Publish Job'}">Publish Job</button>
+          <a th:href="@{/recruiter/dashboard}" class="btn btn-ox-outline">Cancel</a>
+        </div>
+      </form>
+    </div>
+  </section>
+</div>
+</body>
+</html>

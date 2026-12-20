@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Scheduled Maintenance')}"></head>
+<body class="ox-grid-bg d-flex flex-column min-vh-100">
+
+<header class="ox-navbar">
+  <div class="container-xl py-3 d-flex justify-content-between align-items-center">
+    <div th:replace="~{fragments/layout :: brandMark(@{/})}"></div>
+    <div class="d-flex align-items-center gap-2">
+      <div th:replace="~{fragments/layout :: themeToggle}"></div>
+      <a th:href="@{/}" class="btn btn-ox-outline btn-sm">Home</a>
+    </div>
+  </div>
+</header>
+
+<main class="container my-auto py-5" style="max-width:580px;">
+  <div class="ox-card p-4 p-md-5 text-center" style="border-color:#FFD500;">
+    <div class="d-inline-flex align-items-center justify-content-center mb-4"
+         style="width:72px;height:72px;background:rgba(255,213,0,0.14);border:2px solid #FFD500;color:#FFD500;font-size:2rem;">
+      <i class="bi bi-tools"></i>
+    </div>
+
+    <div class="mb-2">
+      <span class="ox-badge ox-badge-yellow">SYSTEM MAINTENANCE</span>
+    </div>
+
+    <h1 class="h3 fw-bold mb-3">Platform Temporarily Unavailable</h1>
+
+    <p class="ox-text-secondary mb-4" style="font-size:1.05rem;line-height:1.6;">
+      Career Shield is currently under maintenance. We are working to improve your experience. Please check back soon.
+    </p>
+
+    <div class="ox-card-elevated p-3 small ox-text-muted mb-4" th:if="${currentUser != null}">
+      Signed in as <strong th:text="${currentUser.fullName}">User</strong>
+      (<span th:text="${currentUser.role.name()}">ROLE</span>). Portal access will resume automatically once maintenance finishes.
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a th:href="@{/maintenance}" class="btn btn-ox-yellow btn-sm">
+        <i class="bi bi-arrow-clockwise me-1"></i> Check Status
+      </a>
+      <form th:if="${currentUser != null}" th:action="@{/logout}" method="post" class="m-0">
+        <button type="submit" class="btn btn-ox-outline btn-sm">
+          <i class="bi bi-box-arrow-left me-1"></i> Sign Out
+        </button>
+      </form>
+      <a th:if="${currentUser == null}" th:href="@{/login}" class="btn btn-ox-outline btn-sm">Sign In</a>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

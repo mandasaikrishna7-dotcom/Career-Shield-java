@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Student Registration')}"></head>
+<body class="ox-grid-bg d-flex flex-column min-vh-100">
+
+<header class="ox-navbar">
+  <div class="container-xl py-3 d-flex justify-content-between align-items-center">
+    <div th:replace="~{fragments/layout :: brandMark(@{/})}"></div>
+    <div class="d-flex align-items-center gap-2">
+      <div th:replace="~{fragments/layout :: themeToggle}"></div>
+      <a th:href="@{/login/student}" class="btn btn-ox-outline btn-sm">Student Sign In</a>
+    </div>
+  </div>
+</header>
+
+<main class="container my-auto py-5" style="max-width:620px;">
+  <div class="ox-card p-4 p-md-5">
+    <span class="ox-badge ox-badge-yellow mb-3">STUDENT REGISTRATION</span>
+    <h1 class="h3 fw-bold mb-2">Create Your Career Shield Profile</h1>
+    <p class="small ox-text-secondary mb-4">Build your verified skill graph and unlock matched job recommendations.</p>
+
+    <div th:if="${errorMessage != null}" class="alert ox-card mb-3 small" style="border-color:#F52E9C;border-left:4px solid #F52E9C;" th:text="${errorMessage}">Error</div>
+
+    <form th:action="@{/register/student}" method="post" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Full Name *</label>
+        <input type="text" name="fullName" class="form-control" required th:value="${fullName}" placeholder="Aarav Sharma" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Email Address *</label>
+        <input type="email" name="email" class="form-control" required th:value="${email}" placeholder="aarav@university.edu" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Password * (min 8 chars)</label>
+        <input type="password" name="password" class="form-control" required minlength="8" placeholder="Minimum 8 characters" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Target Role</label>
+        <select name="targetRole" class="form-select">
+          <option value="Full Stack Developer" th:selected="${targetRole == 'Full Stack Developer'}">Full Stack Developer</option>
+          <option value="AI / Machine Learning Engineer" th:selected="${targetRole == 'AI / Machine Learning Engineer'}">AI / Machine Learning Engineer</option>
+          <option value="Cloud &amp; DevOps Engineer" th:selected="${targetRole == 'Cloud &amp; DevOps Engineer'}">Cloud &amp; DevOps Engineer</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">University</label>
+        <input type="text" name="university" class="form-control" th:value="${university}" placeholder="Stanford University" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Degree</label>
+        <input type="text" name="degree" class="form-control" th:value="${degree}" placeholder="Bachelor of Science" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Major</label>
+        <input type="text" name="major" class="form-control" th:value="${major}" placeholder="Computer Science" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Graduation Year</label>
+        <input type="number" name="graduationYear" class="form-control" th:value="${graduationYear}" placeholder="2026" />
+      </div>
+      <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-ox-yellow w-100">Register Student Account</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+</body>
+</html>

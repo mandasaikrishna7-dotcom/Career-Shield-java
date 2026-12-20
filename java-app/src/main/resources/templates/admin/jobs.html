@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Admin Job Moderation')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('jobs', 'Job Postings Moderation', ~{::section})}">
+  <section>
+    <!-- Filter & Search -->
+    <form th:action="@{/admin/jobs}" method="get" class="ox-card p-3 mb-4 row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label ox-kicker ox-text-muted">Search Role, Company, or Location</label>
+        <input type="text" name="q" class="form-control" th:value="${q}" placeholder="e.g. Engineer, ApexCloud, Remote..." />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label ox-kicker ox-text-muted">Job Status</label>
+        <select name="status" class="form-select">
+          <option value="ALL" th:selected="${selectedStatus == 'ALL'}">All Statuses</option>
+          <option th:each="st : ${statuses}" th:value="${st.name()}" th:text="${st.name()}" th:selected="${selectedStatus == st.name()}">STATUS</option>
+        </select>
+      </div>
+      <div class="col-md-3 d-flex gap-2">
+        <button type="submit" class="btn btn-ox-yellow flex-grow-1">Filter</button>
+        <a th:if="${!#strings.isEmpty(q) or (selectedStatus != null and selectedStatus != 'ALL')}" th:href="@{/admin/jobs}" class="btn btn-ox-outline">Reset</a>
+      </div>
+    </form>
+
+    <div class="ox-card overflow-hidden">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color:var(--border-subtle) !important;">
+        <span class="ox-kicker" style="color:#00C875;">JOB INVENTORY MODERATION</span>
+        <span class="ox-badge ox-badge-blue" th:text="${jobs.size() + ' Postings'}">0 Postings</span>
+      </div>
+      <div th:if="${#lists.isEmpty(jobs)}" class="p-5 text-center small ox-text-muted">
+        No job postings matched the selected filter.
+      </div>
+      <div th:if="${!#lists.isEmpty(jobs)}" class="table-responsive">
+        <table class="table-ox">
+          <thead>
+            <tr>
+              <th>Job Title &amp; Company</th>
+              <th>Work Mode</th>
+              <th>Status</th>
+              <th>Moderate</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="job : ${jobs}">
+              <td>
+                <div class="fw-bold" th:text="${job.title}">Title</div>
+                <div class="small ox-text-muted" th:text="${job.company.name + ' · ' + job.location}">Company</div>
+              </td>
+              <td class="small" th:text="${job.workMode + ' · ' + job.employmentType}">Hybrid</td>
+              <td>
+                <span class="ox-badge"
+                      th:classappend="${job.status.name() == 'ACTIVE'} ? ' ox-badge-green' : ' ox-badge-pink'"
+                      th:text="${job.status.name()}">ACTIVE</span>
+              </td>
+              <td>
+                <div class="d-flex flex-wrap gap-2 align-items-center">
+                  <form th:action="@{/admin/jobs/{id}/status(id=${job.id})}" method="post" class="d-flex gap-2">
+                    <select name="status" class="form-select form-select-sm" style="min-width:110px;">
+                      <option th:each="st : ${statuses}" th:value="${st}" th:text="${st.name()}" th:selected="${job.status == st}">STATUS</option>
+                    </select>
+                    <button type="submit" class="btn btn-ox-blue btn-sm">Apply</button>
+                  </form>
+                  <form th:action="@{/admin/jobs/{id}/delete(id=${job.id})}" method="post"
+                        onsubmit="return confirm('Delete this job posting?');">
+                    <button type="submit" class="btn btn-ox-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

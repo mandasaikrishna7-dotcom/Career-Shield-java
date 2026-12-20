@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Skill Gap Analysis')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('skill-gap', 'Skill Gap Radar & Audit', ~{::section})}">
+  <section>
+    <form th:action="@{/student/skill-gap}" method="get" class="ox-card p-3 mb-4 row g-2 align-items-end">
+      <div class="col-md-5">
+        <label class="form-label ox-kicker ox-text-muted">Compare Against Career Track</label>
+        <select name="track" class="form-select">
+          <option th:each="t : ${careerTracks}" th:value="${t}" th:text="${t}" th:selected="${selectedTrack == t}">Track</option>
+        </select>
+      </div>
+      <div class="col-md-5">
+        <label class="form-label ox-kicker ox-text-muted">Or Specific Active Job</label>
+        <select name="jobId" class="form-select">
+          <option value="">-- Use Selected Career Track --</option>
+          <option th:each="j : ${activeJobs}" th:value="${j.id}" th:text="${j.title + ' — ' + j.company.name}" th:selected="${selectedJobId == j.id}">Job</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-ox-yellow w-100">Analyze</button>
+      </div>
+    </form>
+
+    <div class="row g-4">
+      <div class="col-lg-6">
+        <div class="ox-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="ox-kicker" style="color:#FFD500;">SKILL RADAR</div>
+              <h2 class="h5 fw-bold mb-0" th:text="${gap.targetTitle()}">Target</h2>
+            </div>
+            <span class="ox-badge ox-badge-green" th:text="${gap.completionPercentage() + '% Ready'}">80% Ready</span>
+          </div>
+          <div class="cs-radar-host" th:attr="data-radar=${radarJson}"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="ox-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="mb-4">
+              <div class="ox-kicker mb-2" style="color:#00C875;">SKILLS ALREADY VERIFIED</div>
+              <div class="d-flex flex-wrap gap-1">
+                <span th:each="sk : ${gap.availableSkills()}" class="ox-badge ox-badge-green" th:text="${sk}">Skill</span>
+                <span th:if="${#lists.isEmpty(gap.availableSkills())}" class="small ox-text-muted">No matching track skills found yet.</span>
+              </div>
+            </div>
+            <div>
+              <div class="ox-kicker mb-2" style="color:#F52E9C;">MISSING TARGET SKILLS</div>
+              <div class="d-flex flex-wrap gap-1">
+                <span th:each="sk : ${gap.missingSkills()}" class="ox-badge ox-badge-pink" th:text="${sk}">Missing</span>
+                <span th:if="${#lists.isEmpty(gap.missingSkills())}" class="small ox-text-muted">100% covered!</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 mt-4 border-top" style="border-color:var(--border-subtle) !important;">
+            <a th:href="@{/student/roadmap(track=${selectedTrack})}" class="btn btn-ox-blue w-100">
+              Open Upskilling Roadmap (<span th:text="${gap.roadmap().size()}">0</span> Steps)
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div th:if="${aiGuidance != null}" class="ox-card p-4 mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="ox-kicker" style="color:#FFD500;">AI SKILL-GAP ANALYSIS INSIGHT</span>
+        <span class="ox-badge ox-badge-blue" th:text="${aiGuidance.provider()}">rule-based</span>
+      </div>
+      <p class="small ox-text-secondary mb-2" th:text="${aiGuidance.explanation()}">Explanation</p>
+      <ul class="small ox-text-muted mb-0 ps-3">
+        <li th:each="tip : ${aiGuidance.actionTips()}" th:text="${tip}">Tip</li>
+      </ul>
+    </div>
+  </section>
+</div>
+</body>
+</html>

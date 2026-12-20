@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Resume Analyzer')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('resume', 'Resume Analyzer & Parser', ~{::section})}">
+  <section>
+    <div class="row g-4 mb-4">
+      <!-- Upload Form -->
+      <div class="col-lg-5">
+        <div class="ox-card p-4 h-100">
+          <div class="ox-kicker" style="color:#FFD500;">UPLOAD PDF OR DOCX (MAX 5MB)</div>
+          <h2 class="h5 fw-bold mt-1 mb-3">Analyze New Resume</h2>
+          <form th:action="@{/student/resume}" method="post" enctype="multipart/form-data"
+                class="d-flex flex-column gap-3" data-loading-text="Extracting &amp; Analyzing Resume...">
+            <div>
+              <label class="form-label ox-kicker ox-text-secondary">Resume File (.pdf or .docx)</label>
+              <input type="file" name="file" class="form-control" accept=".pdf,.docx" required />
+            </div>
+            <div>
+              <label class="form-label ox-kicker ox-text-secondary">Target Career Track</label>
+              <select name="targetRole" class="form-select">
+                <option th:each="track : ${careerTracks}"
+                        th:value="${track}"
+                        th:text="${track}"
+                        th:selected="${profile.targetRole == track}">Full Stack Developer</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-ox-yellow w-100">
+              <i class="bi bi-cpu me-1"></i> Extract Skills &amp; Score Resume
+            </button>
+          </form>
+
+          <!-- Previous Uploads Switcher -->
+          <div class="mt-4 pt-3 border-top" style="border-color:var(--border-subtle) !important;">
+            <div class="ox-kicker ox-text-muted mb-2">Previous Uploads (<span th:text="${resumes.size()}">0</span>)</div>
+            <div th:if="${#lists.isEmpty(resumes)}" class="small ox-text-muted">No historical uploads yet.</div>
+            <div class="d-flex flex-column gap-2 cs-scroll-panel">
+              <a th:each="r : ${resumes}"
+                 th:href="@{/student/resume(resumeId=${r.id})}"
+                 class="p-2 text-decoration-none d-flex justify-content-between align-items-center gap-2 ox-card-elevated"
+                 th:style="${activeResume != null and activeResume.id == r.id} ? 'border-color:#FFD500;color:var(--text-primary);' : 'color:var(--text-secondary);'">
+                <span class="small text-truncate me-auto" th:text="${r.fileName}">resume.pdf</span>
+                <span th:if="${storedFileIds.contains(r.id)}" class="ox-badge ox-badge-green" title="Original binary archived in MySQL">FILE</span>
+                <span class="ox-badge ox-badge-yellow" th:text="${r.qualityScore + '/100'}">85/100</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Analysis Overview + Radar -->
+      <div class="col-lg-7">
+        <div th:if="${activeResume == null}" class="ox-card p-5 text-center h-100 d-flex flex-column justify-content-center">
+          <h3 class="h5 fw-bold">No Resume Analyzed Yet</h3>
+          <p class="small ox-text-secondary mb-0">Upload your PDF or DOCX resume to compute your compatibility profile and skill matrix.</p>
+        </div>
+
+        <div th:if="${activeResume != null}" class="ox-card p-4 h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3 pb-3 border-bottom" style="border-color:var(--border-subtle) !important;">
+            <div class="min-width-0">
+              <div class="ox-kicker" style="color:#00C875;" th:text="${'ENGINE: ' + activeResume.analysisProvider.toUpperCase()}">RULE-BASED</div>
+              <h2 class="h5 fw-bold mb-1 text-truncate" th:text="${activeResume.fileName}">Resume.pdf</h2>
+              <div class="d-flex flex-wrap gap-2 align-items-center">
+                <span class="small font-mono ox-text-muted" th:text="${(activeResume.fileSizeBytes / 1024) + ' KB'}">60 KB</span>
+                <span th:if="${activeHasOriginalFile}" class="ox-badge ox-badge-green">Original File Stored</span>
+                <span th:if="${!activeHasOriginalFile}" class="ox-badge">Analysis Record Only</span>
+              </div>
+            </div>
+            <div class="text-sm-end">
+              <div class="ox-kicker ox-text-muted">QUALITY SCORE</div>
+              <div class="h3 fw-bold mb-0" style="color:#FFD500;" th:text="${activeResume.qualityScore + ' / 100'}">86 / 100</div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap gap-2 mb-3">
+            <a th:if="${activeHasOriginalFile and activeResume.fileType != null and #strings.containsIgnoreCase(activeResume.fileType, 'pdf')}"
+               th:href="@{/student/resume/{id}/download(id=${activeResume.id},inline=true)}"
+               target="_blank" rel="noopener noreferrer"
+               class="btn btn-ox-blue btn-sm">
+              <i class="bi bi-eye me-1"></i> View Original PDF
+            </a>
+            <a th:if="${activeHasOriginalFile}"
+               th:href="@{/student/resume/{id}/download(id=${activeResume.id})}"
+               class="btn btn-ox-outline btn-sm">
+              <i class="bi bi-download me-1"></i> Download Original
+            </a>
+            <form th:action="@{/student/resume/{id}/delete(id=${activeResume.id})}" method="post" class="ms-auto"
+                  onsubmit="return confirm('Delete this resume version and its extracted analysis?');">
+              <button type="submit" class="btn btn-ox-danger btn-sm">
+                <i class="bi bi-trash me-1"></i> Delete
+              </button>
+            </form>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="progress mb-4" style="height:10px;background:var(--bg-elevated);border:1px solid var(--border-subtle);">
+            <div class="progress-bar" role="progressbar"
+                 th:style="'width:' + ${activeResume.qualityScore} + '%;background:#00C875;'"></div>
+          </div>
+
+          <div class="row g-3 align-items-center">
+            <div class="col-md-7">
+              <div class="cs-radar-host" th:attr="data-radar=${radarJson}"></div>
+            </div>
+            <div class="col-md-5 d-flex flex-column gap-3">
+              <div>
+                <div class="ox-kicker ox-text-muted mb-1">IDENTIFIED SKILLS</div>
+                <div class="d-flex flex-wrap gap-1">
+                  <span th:each="es : ${activeResume.extractedSkills}" class="ox-badge ox-badge-green" th:text="${es.name}">Skill</span>
+                </div>
+              </div>
+              <div>
+                <div class="ox-kicker ox-text-muted mb-1">MISSING TARGET SKILLS</div>
+                <div class="d-flex flex-wrap gap-1">
+                  <span th:each="ms : ${activeResume.missingSkills}" class="ox-badge ox-badge-pink" th:text="${ms}">Missing</span>
+                  <span th:if="${#lists.isEmpty(activeResume.missingSkills)}" class="small ox-text-muted">No gaps flagged.</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Strengths, Weaknesses, Suggestions -->
+    <div th:if="${activeResume != null}" class="row g-4 mb-4">
+      <div class="col-md-4">
+        <div class="ox-card p-4 h-100">
+          <div class="ox-kicker mb-2" style="color:#00C875;">STRENGTHS</div>
+          <ul class="small ps-3 mb-0 ox-text-secondary">
+            <li th:each="item : ${activeResume.strengths}" class="mb-2" th:text="${item}">Strength</li>
+            <li th:if="${#lists.isEmpty(activeResume.strengths)}" class="list-unstyled ox-text-muted">No strengths flagged.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ox-card p-4 h-100">
+          <div class="ox-kicker mb-2" style="color:#F52E9C;">WEAKNESSES</div>
+          <ul class="small ps-3 mb-0 ox-text-secondary">
+            <li th:each="item : ${activeResume.weaknesses}" class="mb-2" th:text="${item}">Weakness</li>
+            <li th:if="${#lists.isEmpty(activeResume.weaknesses)}" class="list-unstyled ox-text-muted">No weaknesses flagged.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ox-card p-4 h-100">
+          <div class="ox-kicker mb-2" style="color:#FFD500;">SUGGESTIONS</div>
+          <ul class="small ps-3 mb-0 ox-text-secondary">
+            <li th:each="item : ${activeResume.suggestions}" class="mb-2" th:text="${item}">Suggestion</li>
+            <li th:if="${#lists.isEmpty(activeResume.suggestions)}" class="list-unstyled ox-text-muted">No suggestions available.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Extracted Resume Sections -->
+    <div th:if="${activeResume != null}" class="row g-4">
+      <div class="col-md-4">
+        <div class="ox-card p-4 h-100">
+          <div class="ox-kicker mb-2" style="color:#003CFF;">PARSED EDUCATION</div>
+          <div th:if="${#lists.isEmpty(activeResume.parsedEducation)}" class="small ox-text-muted">No education lines extracted.</div>
+          <ul th:if="${!#lists.isEmpty(activeResume.parsedEducation)}" class="small ps-3 mb-0 ox-text-secondary">
+            <li th:each="ed : ${activeResume.parsedEducation}" class="mb-2"
+                th:text="${ed['entry'] != null ? ed['entry'] : (ed['institution'] != null ? ed['institution'] + ' — ' + (ed['degree'] ?: '') : ed.toString())}">Education</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ox-card p-4 h-100">
+          <div class="ox-kicker mb-2" style="color:#00C875;">PARSED PROJECTS</div>
+          <div th:if="${#lists.isEmpty(activeResume.parsedProjects)}" class="small ox-text-muted">No project lines extracted.</div>
+          <ul th:if="${!#lists.isEmpty(activeResume.parsedProjects)}" class="small ps-3 mb-0 ox-text-secondary">
+            <li th:each="pr : ${activeResume.parsedProjects}" class="mb-2"
+                th:text="${pr['title'] != null ? pr['title'] : pr.toString()}">Project</li>
+          </ul>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="ox-card p-4 h-100">
+          <div class="ox-kicker mb-2" style="color:#FFD500;">PARSED EXPERIENCE</div>
+          <div th:if="${#lists.isEmpty(activeResume.parsedExperience)}" class="small ox-text-muted">No experience lines extracted.</div>
+          <ul th:if="${!#lists.isEmpty(activeResume.parsedExperience)}" class="small ps-3 mb-0 ox-text-secondary">
+            <li th:each="ex : ${activeResume.parsedExperience}" class="mb-2"
+                th:text="${ex['entry'] != null ? ex['entry'] : (ex['role'] != null ? ex['role'] + ' — ' + (ex['company'] ?: '') : ex.toString())}">Experience</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

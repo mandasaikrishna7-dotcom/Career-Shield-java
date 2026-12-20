@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Learning Roadmap')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('roadmap', 'Personalized Learning Roadmap', ~{::section})}">
+  <section>
+    <div class="ox-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="ox-kicker" style="color:#FFD500;">CURATED UPSKILLING SEQUENCE</div>
+        <h2 class="h4 fw-bold mb-1" th:text="${gap.targetTitle()}">Track</h2>
+        <div class="small ox-text-secondary">
+          Readiness: <strong style="color:#00C875;" th:text="${gap.completionPercentage() + '%'}">80%</strong>
+          &middot; Total Study Effort: <strong th:text="${totalHours + ' hrs'}">24 hrs</strong>
+        </div>
+      </div>
+
+      <form th:action="@{/student/roadmap}" method="get" class="d-flex gap-2">
+        <select name="track" class="form-select form-select-sm">
+          <option th:each="t : ${careerTracks}" th:value="${t}" th:text="${t}" th:selected="${selectedTrack == t}">Track</option>
+        </select>
+        <button type="submit" class="btn btn-ox-yellow btn-sm">Switch</button>
+      </form>
+    </div>
+
+    <div th:if="${aiGuidance != null}" class="ox-card p-4 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <span class="ox-kicker" style="color:#00C875;">PERSONALIZED LEARNING STRATEGY</span>
+        <span class="ox-badge ox-badge-blue" th:text="${aiGuidance.provider()}">rule-based</span>
+      </div>
+      <p class="small ox-text-secondary mb-2" th:text="${aiGuidance.explanation()}">Explanation</p>
+      <ul class="small ox-text-muted mb-0 ps-3">
+        <li th:each="tip : ${aiGuidance.actionTips()}" th:text="${tip}">Tip</li>
+      </ul>
+    </div>
+
+    <div th:if="${#lists.isEmpty(gap.roadmap())}" class="ox-card p-5 text-center">
+      <h3 class="h5 fw-bold" style="color:#00C875;">Zero Skill Gaps Remaining!</h3>
+      <p class="small ox-text-secondary mb-0">Your verified profile covers all skills required for this track.</p>
+    </div>
+
+    <div class="d-flex flex-column gap-3">
+      <div th:each="step : ${gap.roadmap()}" class="ox-card p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+          <div>
+            <span class="ox-badge ox-badge-yellow me-2" th:text="${'STEP #' + step.sequenceOrder()}">STEP #1</span>
+            <span class="ox-badge ox-badge-pink me-2" th:text="${step.skillName()}">Skill</span>
+            <span class="ox-badge ox-badge-blue" th:text="${step.difficulty()}">INTERMEDIATE</span>
+          </div>
+          <span class="small font-mono ox-text-muted" th:text="${step.estimatedHours() + ' hrs · ' + step.provider()}">10 hrs</span>
+        </div>
+        <h3 class="h5 fw-bold mt-2 mb-1" th:text="${step.title()}">Resource Title</h3>
+        <p class="small ox-text-secondary mb-3" th:text="${step.description()}">Description</p>
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="d-flex flex-wrap gap-1">
+            <span th:each="tp : ${step.topics()}" class="ox-badge" th:text="${tp}">Topic</span>
+          </div>
+          <a th:href="${step.url()}" target="_blank" rel="noopener noreferrer" class="btn btn-ox-outline btn-sm">
+            Open Resource <i class="bi bi-box-arrow-up-right ms-1"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

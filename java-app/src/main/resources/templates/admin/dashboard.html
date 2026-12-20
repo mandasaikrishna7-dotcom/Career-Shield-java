@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Admin Telemetry Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('dashboard', 'Admin Control Center', ~{::section})}">
+  <section>
+    <!-- Platform Maintenance Mode Control -->
+    <div class="ox-card p-4 mb-4"
+         th:style="${maintenanceSettings.maintenanceMode} ? 'border-color:#F52E9C;border-left:4px solid #F52E9C;' : 'border-color:#00C875;border-left:4px solid #00C875;'">
+      <div class="row g-3 align-items-center justify-content-between">
+        <div class="col-lg-7">
+          <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+            <span class="ox-kicker" style="color:#FFD500;">PLATFORM AVAILABILITY CONTROL</span>
+            <span class="ox-badge"
+                  th:classappend="${maintenanceSettings.maintenanceMode} ? ' ox-badge-pink' : ' ox-badge-green'"
+                  th:text="${maintenanceSettings.maintenanceMode ? 'MAINTENANCE MODE: ON' : 'OPERATIONAL (MAINTENANCE OFF)'}">
+              OPERATIONAL
+            </span>
+          </div>
+          <p class="small ox-text-secondary mb-1" th:if="${!maintenanceSettings.maintenanceMode}">
+            All Student and Recruiter portals are live. Enabling Maintenance Mode immediately redirects Students and Recruiters to the maintenance page while keeping Admin access active.
+          </p>
+          <p class="small ox-text-secondary mb-1" th:if="${maintenanceSettings.maintenanceMode}">
+            <strong>Maintenance Mode is active.</strong> Student and Recruiter portal routes are blocked; Administrators remain unaffected.
+          </p>
+          <div class="small ox-text-muted font-mono" th:if="${maintenanceSettings.updatedBy != null}">
+            Last updated by <span th:text="${maintenanceSettings.updatedBy}">admin</span>
+          </div>
+        </div>
+
+        <div class="col-lg-5 text-lg-end">
+          <!-- Enable Form (requires explicit confirmation checkbox + dialog) -->
+          <form th:if="${!maintenanceSettings.maintenanceMode}"
+                th:action="@{/admin/maintenance}" method="post"
+                class="d-flex flex-column align-items-lg-end gap-2"
+                onsubmit="return confirm('Enable Maintenance Mode? Authenticated Students and Recruiters will immediately be restricted until you turn it off.');">
+            <input type="hidden" name="enabled" value="true" />
+            <label class="d-inline-flex align-items-center gap-2 small ox-text-secondary" style="cursor:pointer;">
+              <input type="checkbox" name="confirmed" value="true" required class="form-check-input mt-0" />
+              <span>Confirm enabling maintenance mode</span>
+            </label>
+            <button type="submit" class="btn btn-ox-danger btn-sm">
+              <i class="bi bi-cone-striped me-1"></i> Enable Maintenance Mode
+            </button>
+          </form>
+
+          <!-- Disable Form -->
+          <form th:if="${maintenanceSettings.maintenanceMode}"
+                th:action="@{/admin/maintenance}" method="post"
+                class="d-inline-flex">
+            <input type="hidden" name="enabled" value="false" />
+            <button type="submit" class="btn btn-ox-green btn-sm">
+              <i class="bi bi-check-circle me-1"></i> Disable Maintenance Mode
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Metric Grid -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">TOTAL STUDENTS</div>
+          <div class="cs-kpi-value mt-2" style="color:#FFD500;" th:text="${overview.totalStudents()}">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">TOTAL RECRUITERS</div>
+          <div class="cs-kpi-value mt-2" style="color:#003CFF;" th:text="${overview.totalRecruiters()}">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">JOBS (ACTIVE / TOTAL)</div>
+          <div class="cs-kpi-value mt-2" style="color:#00C875;"
+               th:text="${overview.activeJobs() + ' / ' + overview.totalJobs()}">0 / 0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">TOTAL APPLICATIONS</div>
+          <div class="cs-kpi-value mt-2" style="color:#F52E9C;" th:text="${overview.totalApplications()}">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <!-- Market Skill Demand Radar -->
+      <div class="col-lg-6">
+        <div class="ox-card p-4 h-100">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="ox-kicker" style="color:#FFD500;">MARKETPLACE SKILL DEMAND RADAR</div>
+              <h2 class="h5 fw-bold mb-0">Top Demanded Skills Across Jobs</h2>
+            </div>
+            <span class="ox-badge ox-badge-blue" th:text="${overview.totalResumes() + ' Resumes'}">0 Resumes</span>
+          </div>
+          <div class="cs-radar-host" th:attr="data-radar=${radarJson}"></div>
+        </div>
+      </div>
+
+      <!-- Status Distribution & Companies -->
+      <div class="col-lg-6 d-flex flex-column gap-4">
+        <div class="ox-card p-4">
+          <div class="ox-kicker mb-3" style="color:#00C875;">APPLICATION PIPELINE BREAKDOWN</div>
+          <div th:if="${#maps.isEmpty(overview.applicationsByStatus())}" class="small ox-text-muted">
+            No candidate applications recorded yet.
+          </div>
+          <div th:if="${!#maps.isEmpty(overview.applicationsByStatus())}" class="row row-cols-2 row-cols-sm-3 g-2">
+            <div th:each="entry : ${overview.applicationsByStatus()}" class="col">
+              <div class="ox-card-elevated px-3 py-2 h-100">
+                <div class="ox-kicker ox-text-muted text-truncate" th:title="${entry.key}" th:text="${entry.key}">STATUS</div>
+                <div class="h4 fw-bold mb-0 mt-1"
+                     th:style="${entry.key == 'SHORTLISTED' or entry.key == 'SELECTED'} ? 'color:#00C875;' : (${entry.key == 'REJECTED'} ? 'color:#F52E9C;' : (${entry.key == 'INTERVIEW_SCHEDULED'} ? 'color:#FFD500;' : 'color:#6b93ff;'))"
+                     th:text="${entry.value}">0</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ox-card p-4 flex-grow-1">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div class="ox-kicker" style="color:#F52E9C;">VERIFIED EMPLOYER ORGANIZATIONS (<span th:text="${overview.totalCompanies()}">0</span>)</div>
+          </div>
+          <div th:if="${#lists.isEmpty(overview.companies())}" class="small ox-text-muted">
+            No verified companies registered yet.
+          </div>
+          <div th:if="${!#lists.isEmpty(overview.companies())}" class="cs-scroll-panel d-flex flex-column gap-2 pe-1">
+            <div th:each="c : ${overview.companies()}" class="ox-card-elevated p-3 d-flex justify-content-between align-items-center gap-2">
+              <div class="min-width-0">
+                <div class="fw-bold small text-truncate" th:text="${c.name}">Company</div>
+                <div class="small ox-text-muted text-truncate" th:text="${(c.industry ?: 'Technology') + ' · ' + (c.location ?: 'Remote')}">Industry</div>
+              </div>
+              <span class="ox-badge ox-badge-green flex-shrink-0" th:text="${c.size != null ? c.size : 'Verified'}">Size</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Applications Audit Table -->
+    <div class="ox-card overflow-hidden">
+      <div class="p-3 border-bottom d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color:var(--border-subtle) !important;">
+        <div class="ox-kicker" style="color:#FFD500;">RECENT APPLICATION TELEMETRY</div>
+        <div class="d-flex gap-2">
+          <a th:href="@{/admin/users}" class="btn btn-ox-outline btn-sm">Manage Users</a>
+          <a th:href="@{/admin/jobs}" class="btn btn-ox-outline btn-sm">Moderate Jobs</a>
+        </div>
+      </div>
+      <div th:if="${#lists.isEmpty(overview.recentApplications())}" class="p-4 text-center small ox-text-muted">
+        No candidate applications submitted yet.
+      </div>
+      <div th:if="${!#lists.isEmpty(overview.recentApplications())}" class="table-responsive">
+        <table class="table-ox">
+          <thead>
+            <tr>
+              <th>Student</th>
+              <th>Role &amp; Company</th>
+              <th>Match</th>
+              <th>Status</th>
+              <th>Submitted</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="app : ${overview.recentApplications()}">
+              <td>
+                <div class="fw-bold" th:text="${app.student.user.fullName}">Student</div>
+                <div class="small ox-text-muted" th:text="${app.student.user.email}">Email</div>
+              </td>
+              <td>
+                <div class="fw-bold" th:text="${app.job.title}">Role</div>
+                <div class="small ox-text-muted" th:text="${app.job.company.name}">Company</div>
+              </td>
+              <td><span class="ox-badge ox-badge-yellow" th:text="${app.matchScore + '%'}">90%</span></td>
+              <td>
+                <span class="ox-badge"
+                      th:classappend="${app.status.name() == 'SHORTLISTED' or app.status.name() == 'SELECTED'} ? ' ox-badge-green' : (${app.status.name() == 'REJECTED'} ? ' ox-badge-pink' : (${app.status.name() == 'INTERVIEW_SCHEDULED'} ? ' ox-badge-yellow' : ' ox-badge-blue'))"
+                      th:text="${app.status.name()}">APPLIED</span>
+              </td>
+              <td class="small font-mono ox-text-muted" th:text="${#temporals.format(app.appliedAt, 'MMM dd, yyyy')}">Dec 20, 2026</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

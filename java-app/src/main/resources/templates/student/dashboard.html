@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Student Overview')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('dashboard', 'Student Career Overview', ~{::section})}">
+  <section>
+    <!-- Hero Header -->
+    <div class="ox-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="ox-kicker" style="color:#FFD500;">STUDENT INTELLIGENCE HUB</div>
+        <h1 class="h3 fw-bold mb-1" th:text="${'Welcome back, ' + currentUser.fullName}">Welcome back</h1>
+        <p class="small ox-text-secondary mb-0"
+           th:text="${profile.headline != null ? profile.headline : 'Upload your resume to unlock personalized AI compatibility analytics.'}">
+          Headline
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a th:href="@{/student/resume}" class="btn btn-ox-yellow btn-sm">
+          <i class="bi bi-upload me-1"></i> Analyze Resume
+        </a>
+        <a th:href="@{/student/jobs}" class="btn btn-ox-blue btn-sm">Browse Jobs</a>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">RESUME SCORE</div>
+          <div class="cs-kpi-value mt-2" style="color:#FFD500;" th:text="${resumeScore + '/100'}">0/100</div>
+          <div class="small ox-text-secondary mt-1" th:text="${resumeCount + ' uploaded version(s)'}">0 uploads</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">VERIFIED SKILLS</div>
+          <div class="cs-kpi-value mt-2" style="color:#00C875;" th:text="${skillsCount}">0</div>
+          <div class="small ox-text-secondary mt-1">Technical + Soft competencies</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">TOP JOB MATCH</div>
+          <div class="cs-kpi-value mt-2" style="color:#003CFF;" th:text="${topMatchScore + '%'}">0%</div>
+          <div class="small ox-text-secondary mt-1">Weighted compatibility</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">APPLICATIONS &amp; SAVED</div>
+          <div class="cs-kpi-value mt-2" style="color:#F52E9C;"
+               th:text="${applicationCount + ' / ' + savedCount}">0 / 0</div>
+          <div class="small ox-text-secondary mt-1">Submitted / Bookmarked</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Radar Compatibility + Quick Action Center -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="ox-card p-4 h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <div>
+              <div class="ox-kicker" style="color:#FFD500;">JOB MATCH COMPATIBILITY OVERVIEW</div>
+              <h2 class="h5 fw-bold mb-0" th:text="${radarTarget}">Target Role</h2>
+            </div>
+            <span class="ox-badge ox-badge-blue" th:text="${skillsCount + ' Skills'}">0 Skills</span>
+          </div>
+          <div class="cs-radar-host" th:attr="data-radar=${radarJson}"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="ox-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="ox-kicker" style="color:#00C875;">CAREER ACTION CENTER</div>
+            <h2 class="h5 fw-bold mb-3">Next High-Leverage Steps</h2>
+            <div class="d-flex flex-column gap-2">
+              <a th:href="@{/student/resume}" class="ox-card-elevated p-3 text-decoration-none d-flex justify-content-between align-items-center" style="color:var(--text-primary);">
+                <div>
+                  <div class="fw-bold small">Inspect Resume Quality &amp; AI Feedback</div>
+                  <div class="small ox-text-muted">Check extracted skills and strengths</div>
+                </div>
+                <i class="bi bi-arrow-right" style="color:#FFD500;"></i>
+              </a>
+              <a th:href="@{/student/skill-gap}" class="ox-card-elevated p-3 text-decoration-none d-flex justify-content-between align-items-center" style="color:var(--text-primary);">
+                <div>
+                  <div class="fw-bold small">Run Target Skill Gap Comparison</div>
+                  <div class="small ox-text-muted">Benchmark readiness against active roles</div>
+                </div>
+                <i class="bi bi-arrow-right" style="color:#F52E9C;"></i>
+              </a>
+              <a th:href="@{/student/roadmap}" class="ox-card-elevated p-3 text-decoration-none d-flex justify-content-between align-items-center" style="color:var(--text-primary);">
+                <div>
+                  <div class="fw-bold small">Open Structured Learning Roadmap</div>
+                  <div class="small ox-text-muted">Close missing requirements sprint by sprint</div>
+                </div>
+                <i class="bi bi-arrow-right" style="color:#00C875;"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="mt-3 pt-3 border-top d-flex flex-wrap gap-1" style="border-color:var(--border-subtle) !important;">
+            <span th:each="sk : ${profile.technicalSkills}" class="ox-badge ox-badge-green" th:text="${sk}">Skill</span>
+            <span th:if="${#lists.isEmpty(profile.technicalSkills)}" class="small ox-text-muted">No verified technical skills yet — upload a resume or edit Settings.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Top Recommended Jobs -->
+    <div class="ox-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <div class="ox-kicker" style="color:#003CFF;">LIVE COMPATIBILITY RANKINGS</div>
+          <h2 class="h5 fw-bold mb-0">Top Recommended Jobs</h2>
+        </div>
+        <a th:href="@{/student/jobs}" class="btn btn-ox-outline btn-sm">View All Jobs</a>
+      </div>
+
+      <div th:if="${#lists.isEmpty(recommendedJobs)}" class="ox-card-elevated p-4 text-center small ox-text-muted">
+        No active job postings available right now. Check back soon or refine your target role in Settings.
+      </div>
+
+      <div th:if="${!#lists.isEmpty(recommendedJobs)}" class="row g-3">
+        <div th:each="item : ${recommendedJobs}" class="col-md-6">
+          <div class="ox-card-elevated p-3 h-100 d-flex flex-column justify-content-between">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div>
+                  <div class="fw-bold" th:text="${item.job().title}">Role</div>
+                  <div class="small ox-text-secondary" th:text="${item.job().company.name + ' · ' + item.job().location}">Company</div>
+                </div>
+                <span class="ox-badge ox-badge-yellow" th:text="${item.match().matchScore() + '% Match'}">90% Match</span>
+              </div>
+              <p class="small ox-text-muted mb-2" th:text="${item.match().explanation()}">Explanation</p>
+            </div>
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top" style="border-color:var(--border-subtle) !important;">
+              <div class="d-flex flex-wrap gap-1">
+                <span th:each="ms : ${item.match().matchedSkills()}" class="ox-badge ox-badge-green" th:text="${ms}">Matched</span>
+                <span th:each="gapSk : ${item.match().missingSkills()}" class="ox-badge ox-badge-pink" th:text="${'- ' + gapSk}">Missing</span>
+              </div>
+              <a th:href="@{/student/jobs(q=${item.job().title})}" class="small fw-bold text-decoration-none text-nowrap" style="color:#FFD500;">
+                Inspect <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

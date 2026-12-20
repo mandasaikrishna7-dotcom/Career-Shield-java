@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Recruiter Registration')}"></head>
+<body class="ox-grid-bg d-flex flex-column min-vh-100">
+
+<header class="ox-navbar">
+  <div class="container-xl py-3 d-flex justify-content-between align-items-center">
+    <div th:replace="~{fragments/layout :: brandMark(@{/})}"></div>
+    <div class="d-flex align-items-center gap-2">
+      <div th:replace="~{fragments/layout :: themeToggle}"></div>
+      <a th:href="@{/login/recruiter}" class="btn btn-ox-outline btn-sm">Recruiter Sign In</a>
+    </div>
+  </div>
+</header>
+
+<main class="container my-auto py-5" style="max-width:620px;">
+  <div class="ox-card p-4 p-md-5">
+    <span class="ox-badge ox-badge-blue mb-3">RECRUITER REGISTRATION</span>
+    <h1 class="h3 fw-bold mb-2">Register Company Hiring Account</h1>
+    <p class="small ox-text-secondary mb-4">Publish structured role requirements and rank candidates by verified compatibility.</p>
+
+    <div th:if="${errorMessage != null}" class="alert ox-card mb-3 small" style="border-color:#F52E9C;border-left:4px solid #F52E9C;" th:text="${errorMessage}">Error</div>
+
+    <form th:action="@{/register/recruiter}" method="post" class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Full Name *</label>
+        <input type="text" name="fullName" class="form-control" required th:value="${fullName}" placeholder="Elena Vance" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Work Email *</label>
+        <input type="email" name="email" class="form-control" required th:value="${email}" placeholder="elena@company.com" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Password * (min 8 chars)</label>
+        <input type="password" name="password" class="form-control" required minlength="8" placeholder="Minimum 8 characters" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Job Title *</label>
+        <input type="text" name="jobTitle" class="form-control" required th:value="${jobTitle}" placeholder="Technical Recruiter" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Company Name *</label>
+        <input type="text" name="companyName" class="form-control" required th:value="${companyName}" placeholder="ApexCloud Systems" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Industry</label>
+        <input type="text" name="industry" class="form-control" th:value="${industry}" placeholder="Cloud Infrastructure" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">HQ Location</label>
+        <input type="text" name="companyLocation" class="form-control" th:value="${companyLocation}" placeholder="San Francisco, CA" />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-secondary">Company Website</label>
+        <input type="url" name="companyWebsite" class="form-control" th:value="${companyWebsite}" placeholder="https://company.com" />
+      </div>
+      <div class="col-12 mt-3">
+        <button type="submit" class="btn btn-ox-blue w-100">Register Recruiter Account</button>
+      </div>
+    </form>
+  </div>
+</main>
+
+</body>
+</html>

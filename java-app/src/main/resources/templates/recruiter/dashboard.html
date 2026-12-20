@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Recruiter Dashboard')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('dashboard', 'Recruiter Hiring Dashboard', ~{::section})}">
+  <section>
+    <div class="ox-card p-4 mb-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+      <div>
+        <div class="ox-kicker" style="color:#FFD500;" th:text="${recruiter.company.name}">Company</div>
+        <h1 class="h3 fw-bold mb-1" th:text="${currentUser.fullName + ' · ' + recruiter.jobTitle}">Recruiter</h1>
+        <p class="small ox-text-secondary mb-0" th:text="${recruiter.company.industry + ' · ' + recruiter.company.location}">Industry</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a th:href="@{/recruiter/jobs/new}" class="btn btn-ox-yellow btn-sm">
+          <i class="bi bi-plus-lg me-1"></i> Post New Job
+        </a>
+        <a th:href="@{/recruiter/applicants}" class="btn btn-ox-blue btn-sm">Review Applicants</a>
+      </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">TOTAL POSTINGS</div>
+          <div class="cs-kpi-value mt-2" th:text="${totalJobs}">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">ACTIVE ROLES</div>
+          <div class="cs-kpi-value mt-2" style="color:#00C875;" th:text="${activeJobsCount}">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">APPLICANTS</div>
+          <div class="cs-kpi-value mt-2" style="color:#003CFF;" th:text="${totalApplicants}">0</div>
+        </div>
+      </div>
+      <div class="col-6 col-xl-3">
+        <div class="ox-card p-3 p-md-4 h-100">
+          <div class="ox-kicker ox-text-muted">SHORTLISTED</div>
+          <div class="cs-kpi-value mt-2" style="color:#FFD500;" th:text="${shortlistedCount}">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="ox-card p-4 mb-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+        <div>
+          <div class="ox-kicker" style="color:#003CFF;">EMPLOYER PROFILE</div>
+          <div class="fw-bold" th:text="${recruiter.company.name}">Company</div>
+          <div class="small ox-text-secondary"
+               th:text="${(recruiter.company.industry ?: 'Technology') + ' · ' + (recruiter.company.location ?: 'Remote') + (recruiter.company.size != null ? ' · ' + recruiter.company.size : '')}">
+            Details
+          </div>
+          <p class="small ox-text-muted mt-1 mb-0" th:if="${recruiter.company.description != null}" th:text="${recruiter.company.description}">Description</p>
+        </div>
+        <a th:href="@{/recruiter/settings}" class="btn btn-ox-outline btn-sm">Edit Company Profile</a>
+      </div>
+    </div>
+
+    <div class="ox-card overflow-hidden">
+      <div class="p-3 border-bottom d-flex justify-content-between align-items-center" style="border-color:var(--border-subtle) !important;">
+        <div class="ox-kicker" style="color:#FFD500;">MANAGED JOB POSTINGS</div>
+        <a th:href="@{/recruiter/jobs/new}" class="btn btn-ox-outline btn-sm">Create Role</a>
+      </div>
+      <div th:if="${#lists.isEmpty(jobs)}" class="p-5 text-center small ox-text-muted">
+        No jobs posted yet. Click "Post New Job" to publish your first requirement matrix.
+      </div>
+      <div th:if="${!#lists.isEmpty(jobs)}" class="table-responsive">
+        <table class="table-ox">
+          <thead>
+            <tr>
+              <th>Role Title</th>
+              <th>Mode &amp; Level</th>
+              <th>Status</th>
+              <th>Applicants</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="job : ${jobs}">
+              <td>
+                <div class="fw-bold" th:text="${job.title}">Title</div>
+                <div class="small ox-text-muted" th:text="${job.location}">Location</div>
+              </td>
+              <td class="small" th:text="${job.workMode + ' · ' + job.experienceLevel}">Hybrid</td>
+              <td>
+                <span class="ox-badge text-nowrap"
+                      th:classappend="${job.status.name() == 'ACTIVE'} ? ' ox-badge-green' : ' ox-badge-pink'"
+                      th:text="${job.status.name()}">ACTIVE</span>
+              </td>
+              <td>
+                <a th:href="@{/recruiter/applicants(jobId=${job.id})}" class="ox-badge ox-badge-blue text-decoration-none text-nowrap"
+                   th:text="${(appCounts.get(job.id) != null ? appCounts.get(job.id) : 0) + ' Candidates'}">0 Candidates</a>
+              </td>
+              <td>
+                <div class="d-flex gap-2">
+                  <a th:href="@{/recruiter/jobs/{id}/edit(id=${job.id})}" class="btn btn-ox-outline btn-sm">Edit</a>
+                  <form th:action="@{/recruiter/jobs/{id}/delete(id=${job.id})}" method="post"
+                        onsubmit="return confirm('Delete this job posting and associated applications?');">
+                    <button type="submit" class="btn btn-ox-danger btn-sm">Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Top Ranked Candidates Preview -->
+    <div class="ox-card p-4 mt-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <div class="ox-kicker" style="color:#00C875;">TOP RANKED PIPELINE</div>
+          <h2 class="h5 fw-bold mb-0">Highest Compatibility Applicants</h2>
+        </div>
+        <a th:href="@{/recruiter/applicants}" class="btn btn-ox-outline btn-sm">Open Full Pipeline</a>
+      </div>
+
+      <div th:if="${#lists.isEmpty(topApplicants)}" class="ox-card-elevated p-4 text-center small ox-text-muted">
+        No candidate applications received yet.
+      </div>
+
+      <div th:if="${!#lists.isEmpty(topApplicants)}" class="row g-3">
+        <div th:each="app : ${topApplicants}" class="col-md-6">
+          <div class="ox-card-elevated p-3 h-100 d-flex flex-column justify-content-between gap-2">
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                <div class="min-width-0">
+                  <div class="fw-bold text-truncate" th:text="${app.student.user.fullName}">Candidate</div>
+                  <div class="small ox-text-muted text-truncate" th:text="${app.job.title}">Role</div>
+                </div>
+                <span class="ox-badge ox-badge-yellow flex-shrink-0" th:text="${app.matchScore + '% Match'}">90% Match</span>
+              </div>
+              <p class="small ox-text-secondary mb-0" th:text="${app.matchExplanation}">Explanation</p>
+            </div>
+            <div class="d-flex justify-content-between align-items-center pt-2 border-top" style="border-color:var(--border-subtle) !important;">
+              <span class="ox-badge"
+                    th:classappend="${app.status.name() == 'SHORTLISTED' or app.status.name() == 'SELECTED'} ? ' ox-badge-green' : (${app.status.name() == 'REJECTED'} ? ' ox-badge-pink' : (${app.status.name() == 'INTERVIEW_SCHEDULED'} ? ' ox-badge-yellow' : ' ox-badge-blue'))"
+                    th:text="${app.status.name()}">APPLIED</span>
+              <a th:href="@{/recruiter/applicants/{id}(id=${app.id})}" class="small fw-bold text-decoration-none" style="color:#FFD500;">
+                View Profile &amp; Resume <i class="bi bi-arrow-right"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

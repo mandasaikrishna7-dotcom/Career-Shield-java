@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Candidate Profile &amp; Resume')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('applicants', 'Candidate Profile &amp; Resume', ~{::section})}">
+  <section>
+    <div class="mb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <a th:href="@{/recruiter/applicants}" class="btn btn-ox-outline btn-sm">
+        <i class="bi bi-arrow-left me-1"></i> Back to Applicant Pipeline
+      </a>
+      <span class="ox-badge ox-badge-blue" th:text="${'Applied for: ' + app.job.title}">Role</span>
+    </div>
+
+    <div class="row g-4 mb-4">
+      <!-- Candidate Summary & Academic Profile -->
+      <div class="col-lg-7">
+        <div class="ox-card p-4 h-100">
+          <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3 pb-3 border-bottom" style="border-color:var(--border-subtle) !important;">
+            <div>
+              <div class="ox-kicker" style="color:#FFD500;">CANDIDATE DOSSIER</div>
+              <h1 class="h3 fw-bold mb-1" th:text="${student.user.fullName}">Candidate Name</h1>
+              <div class="small ox-text-secondary">
+                <span th:text="${student.user.email}">email@domain.com</span>
+                <span th:if="${student.location != null}"> &middot; <span th:text="${student.location}">Location</span></span>
+                <span th:if="${student.phone != null}"> &middot; <span th:text="${student.phone}">Phone</span></span>
+              </div>
+            </div>
+            <div class="d-flex gap-2 align-items-center">
+              <span class="ox-badge ox-badge-yellow" th:text="${app.matchScore + '% MATCH'}">90% MATCH</span>
+              <span class="ox-badge"
+                    th:classappend="${app.status.name() == 'SHORTLISTED' or app.status.name() == 'SELECTED'} ? ' ox-badge-green' : (${app.status.name() == 'REJECTED'} ? ' ox-badge-pink' : (${app.status.name() == 'INTERVIEW_SCHEDULED'} ? ' ox-badge-yellow' : ' ox-badge-blue'))"
+                    th:text="${app.status.name()}">APPLIED</span>
+            </div>
+          </div>
+
+          <p class="small ox-text-secondary mb-3" th:if="${student.headline != null}" th:text="${student.headline}">Headline</p>
+          <p class="small ox-text-muted mb-3" th:if="${student.bio != null}" th:text="${student.bio}">Bio</p>
+
+          <div class="row g-2 mb-3">
+            <div class="col-sm-6">
+              <div class="ox-card-elevated p-3 h-100">
+                <div class="ox-kicker ox-text-muted mb-1">EDUCATION</div>
+                <div class="fw-bold small" th:text="${student.university ?: 'Not specified'}">University</div>
+                <div class="small ox-text-secondary">
+                  <span th:text="${student.degree ?: ''}">Degree</span>
+                  <span th:if="${student.major != null}" th:text="${' · ' + student.major}">Major</span>
+                </div>
+                <div class="small ox-text-muted mt-1">
+                  <span th:if="${student.graduationYear != null}" th:text="${'Class of ' + student.graduationYear}">2026</span>
+                  <span th:if="${student.gpa != null}" th:text="${' · GPA ' + student.gpa}">GPA</span>
+                </div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="ox-card-elevated p-3 h-100">
+                <div class="ox-kicker ox-text-muted mb-1">TARGET TRACK &amp; LINKS</div>
+                <div class="fw-bold small mb-2" th:text="${student.targetRole ?: 'Software Engineering'}">Track</div>
+                <div class="d-flex flex-wrap gap-2">
+                  <a th:if="${student.githubUrl != null}" th:href="${student.githubUrl}" target="_blank" rel="noopener noreferrer" class="ox-badge ox-badge-blue text-decoration-none">GitHub</a>
+                  <a th:if="${student.linkedinUrl != null}" th:href="${student.linkedinUrl}" target="_blank" rel="noopener noreferrer" class="ox-badge ox-badge-blue text-decoration-none">LinkedIn</a>
+                  <a th:if="${student.portfolioUrl != null}" th:href="${student.portfolioUrl}" target="_blank" rel="noopener noreferrer" class="ox-badge ox-badge-yellow text-decoration-none">Portfolio</a>
+                  <span th:if="${student.githubUrl == null and student.linkedinUrl == null and student.portfolioUrl == null}" class="small ox-text-muted">No external links provided</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="ox-kicker ox-text-muted mb-1">VERIFIED SKILLS &amp; CERTIFICATIONS</div>
+            <div class="d-flex flex-wrap gap-1">
+              <span th:each="sk : ${student.technicalSkills}" class="ox-badge ox-badge-green" th:text="${sk}">Skill</span>
+              <span th:each="sk : ${student.softSkills}" class="ox-badge ox-badge-blue" th:text="${sk}">Soft</span>
+              <span th:each="cert : ${student.certifications}" class="ox-badge ox-badge-yellow" th:text="${cert}">Cert</span>
+              <span th:if="${#lists.isEmpty(student.technicalSkills) and #lists.isEmpty(student.softSkills)}" class="small ox-text-muted">No profile skills listed yet.</span>
+            </div>
+          </div>
+
+          <div class="ox-card-elevated p-3">
+            <div class="ox-kicker ox-text-muted mb-1">APPLICATION COVER NOTE &amp; MATCH AUDIT</div>
+            <p class="small ox-text-secondary mb-2" th:text="${app.coverNote ?: 'No cover note submitted.'}">Cover note</p>
+            <p class="small ox-text-muted font-mono mb-2" th:text="${app.matchExplanation}">Explanation</p>
+            <div class="d-flex flex-wrap gap-1">
+              <span th:each="ms : ${app.matchedSkills}" class="ox-badge ox-badge-green" th:text="${'✓ ' + ms}">Matched</span>
+              <span th:each="gapSk : ${app.missingSkills}" class="ox-badge ox-badge-pink" th:text="${'Missing: ' + gapSk}">Missing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recruiter Evaluation + Resume Archive -->
+      <div class="col-lg-5 d-flex flex-column gap-4">
+        <div class="ox-card p-4">
+          <div class="ox-kicker" style="color:#00C875;">DECISION &amp; EVALUATOR NOTES</div>
+          <h2 class="h5 fw-bold mt-1 mb-3">Update Application Status</h2>
+          <form th:action="@{/recruiter/applicants/{id}/status(id=${app.id})}" method="post" class="d-flex flex-column gap-3">
+            <input type="hidden" name="redirectToDetail" value="true" />
+            <div>
+              <label class="form-label ox-kicker ox-text-secondary">Pipeline Stage</label>
+              <select name="status" class="form-select">
+                <option th:each="st : ${allStatuses}" th:value="${st}" th:text="${st.name()}" th:selected="${app.status == st}">STATUS</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label ox-kicker ox-text-secondary">Evaluator Feedback Notes</label>
+              <textarea name="recruiterNotes" rows="3" class="form-control" th:text="${app.recruiterNotes}"
+                        placeholder="Interview feedback, technical strengths, or next steps..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-ox-green w-100">Save Evaluation</button>
+          </form>
+        </div>
+
+        <div class="ox-card p-4 flex-grow-1">
+          <div class="ox-kicker" style="color:#FFD500;">UPLOADED RESUMES (<span th:text="${resumes.size()}">0</span>)</div>
+          <h2 class="h5 fw-bold mt-1 mb-3">Candidate Resume Documents</h2>
+
+          <div th:if="${#lists.isEmpty(resumes)}" class="ox-card-elevated p-3 small ox-text-muted">
+            This candidate has not uploaded a parsed resume yet.
+          </div>
+
+          <div th:if="${!#lists.isEmpty(resumes)}" class="d-flex flex-column gap-3">
+            <div th:each="r : ${resumes}" class="ox-card-elevated p-3">
+              <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <div class="min-width-0">
+                  <div class="fw-bold small text-truncate" th:text="${r.fileName}">resume.pdf</div>
+                  <div class="small ox-text-muted font-mono"
+                       th:text="${(r.fileSizeBytes / 1024) + ' KB · ' + r.analysisProvider}">60 KB</div>
+                </div>
+                <span class="ox-badge ox-badge-yellow" th:text="${r.qualityScore + '/100'}">85/100</span>
+              </div>
+
+              <div class="d-flex flex-wrap gap-2 mt-2" th:if="${storedFileIds.contains(r.id)}">
+                <a th:if="${r.fileType != null and #strings.containsIgnoreCase(r.fileType, 'pdf')}"
+                   th:href="@{/recruiter/applicants/{appId}/resume/download(appId=${app.id},resumeId=${r.id},inline=true)}"
+                   target="_blank" rel="noopener noreferrer"
+                   class="btn btn-ox-blue btn-sm">
+                  <i class="bi bi-eye me-1"></i> View PDF
+                </a>
+                <a th:href="@{/recruiter/applicants/{appId}/resume/download(appId=${app.id},resumeId=${r.id})}"
+                   class="btn btn-ox-yellow btn-sm">
+                  <i class="bi bi-download me-1"></i> Download Original
+                </a>
+              </div>
+              <div th:if="${!storedFileIds.contains(r.id)}" class="small ox-text-muted mt-1">
+                <span class="ox-badge">Analysis Only (Legacy)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parsed Resume Feedback Preview -->
+    <div th:if="${latestResume != null}" class="ox-card p-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <div class="ox-kicker" style="color:#003CFF;">LATEST PARSED RESUME SUMMARY</div>
+          <h2 class="h5 fw-bold mb-0" th:text="${latestResume.fileName}">Resume.pdf</h2>
+        </div>
+        <span class="ox-badge ox-badge-blue" th:text="${latestResume.analysisProvider}">provider</span>
+      </div>
+      <div class="row g-3">
+        <div class="col-md-4">
+          <div class="ox-card-elevated p-3 h-100">
+            <div class="ox-kicker mb-2" style="color:#00C875;">EXTRACTED SKILLS</div>
+            <div class="d-flex flex-wrap gap-1">
+              <span th:each="es : ${latestResume.extractedSkills}" class="ox-badge ox-badge-green" th:text="${es.name}">Skill</span>
+              <span th:if="${#lists.isEmpty(latestResume.extractedSkills)}" class="small ox-text-muted">None extracted</span>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="ox-card-elevated p-3 h-100">
+            <div class="ox-kicker mb-2" style="color:#FFD500;">RESUME STRENGTHS</div>
+            <ul class="small ps-3 mb-0 ox-text-secondary">
+              <li th:each="s : ${latestResume.strengths}" th:text="${s}">Strength</li>
+              <li th:if="${#lists.isEmpty(latestResume.strengths)}" class="list-unstyled ox-text-muted">No strengths recorded.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="ox-card-elevated p-3 h-100">
+            <div class="ox-kicker mb-2" style="color:#F52E9C;">FLAGGED GAPS</div>
+            <ul class="small ps-3 mb-0 ox-text-secondary">
+              <li th:each="w : ${latestResume.weaknesses}" th:text="${w}">Weakness</li>
+              <li th:if="${#lists.isEmpty(latestResume.weaknesses)}" class="list-unstyled ox-text-muted">No weaknesses recorded.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

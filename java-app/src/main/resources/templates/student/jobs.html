@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Recommended Jobs')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('jobs', 'Matched Job Recommendations', ~{::section})}">
+  <section>
+    <!-- Filter Bar -->
+    <form th:action="@{/student/jobs}" method="get" class="ox-card p-3 mb-4 row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label ox-kicker ox-text-muted">Search Role, Company, or Skill</label>
+        <input type="text" name="q" class="form-control" th:value="${q}" placeholder="e.g. Spring Boot, ApexCloud, Python..." />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label ox-kicker ox-text-muted">Work Mode</label>
+        <select name="workMode" class="form-select">
+          <option value="ALL" th:selected="${workMode == 'ALL'}">All Modes</option>
+          <option value="Remote" th:selected="${workMode == 'Remote'}">Remote</option>
+          <option value="Hybrid" th:selected="${workMode == 'Hybrid'}">Hybrid</option>
+          <option value="On-site" th:selected="${workMode == 'On-site'}">On-site</option>
+        </select>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-ox-yellow w-100">Filter</button>
+      </div>
+    </form>
+
+    <!-- Job Cards -->
+    <div th:if="${#lists.isEmpty(jobs)}" class="ox-card p-5 text-center">
+      <h3 class="h5 fw-bold">No matching active jobs found</h3>
+      <p class="small ox-text-secondary mb-0">Try clearing your keyword or work-mode filter.</p>
+    </div>
+
+    <div class="row g-4">
+      <div th:each="item : ${jobs}" class="col-lg-6">
+        <div class="ox-card p-4 h-100 d-flex flex-column justify-content-between">
+          <div>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+              <div>
+                <div class="ox-kicker" style="color:#00C875;" th:text="${item.job().company.name}">Company</div>
+                <h3 class="h5 fw-bold mb-1" th:text="${item.job().title}">Job Title</h3>
+                <div class="small ox-text-muted">
+                  <span th:text="${item.job().location}">Location</span> &middot;
+                  <span th:text="${item.job().workMode}">Hybrid</span> &middot;
+                  <span th:text="${item.job().employmentType}">Full-time</span>
+                </div>
+                <div class="small font-mono ox-text-secondary mt-1">
+                  <span th:text="${item.job().experienceLevel}">Entry Level</span>
+                  <span th:if="${item.job().salaryMin != null and item.job().salaryMax != null}"
+                        th:text="${' · $' + #numbers.formatInteger(item.job().salaryMin, 1, 'COMMA') + ' - $' + #numbers.formatInteger(item.job().salaryMax, 1, 'COMMA')}">Salary</span>
+                </div>
+              </div>
+              <span class="ox-badge ox-badge-yellow flex-shrink-0" th:text="${item.match().matchScore() + '% Match'}">92% Match</span>
+            </div>
+
+            <p class="small ox-text-secondary mt-3 mb-2" th:text="${item.job().description}">Description</p>
+            <p class="small font-mono ox-text-muted mb-3" th:text="${item.match().explanation()}">Explanation</p>
+
+            <div class="d-flex flex-wrap gap-1 mb-3">
+              <span th:each="ms : ${item.match().matchedSkills()}" class="ox-badge ox-badge-green" th:text="${ms}">Matched</span>
+              <span th:each="miss : ${item.match().missingSkills()}" class="ox-badge ox-badge-pink" th:text="${'Missing: ' + miss}">Missing</span>
+            </div>
+          </div>
+
+          <div class="pt-3 border-top d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-color:var(--border-subtle) !important;">
+            <div class="d-flex gap-2">
+              <form th:if="${!item.saved()}" th:action="@{/student/jobs/save}" method="post">
+                <input type="hidden" name="jobId" th:value="${item.job().id}" />
+                <input type="hidden" name="redirectTo" th:value="@{/student/jobs(q=${q},workMode=${workMode})}" />
+                <button type="submit" class="btn btn-ox-outline btn-sm"><i class="bi bi-bookmark me-1"></i> Save</button>
+              </form>
+              <form th:if="${item.saved()}" th:action="@{/student/jobs/unsave}" method="post">
+                <input type="hidden" name="jobId" th:value="${item.job().id}" />
+                <input type="hidden" name="redirectTo" th:value="@{/student/jobs(q=${q},workMode=${workMode})}" />
+                <button type="submit" class="btn btn-ox-outline btn-sm" style="border-color:#FFD500;color:#FFD500;"><i class="bi bi-bookmark-check-fill me-1"></i> Saved</button>
+              </form>
+
+              <a th:href="@{/student/skill-gap(jobId=${item.job().id})}" class="btn btn-ox-outline btn-sm">Skill Gap</a>
+            </div>
+
+            <div class="w-100 w-sm-auto">
+              <span th:if="${item.applicationStatus() != null}"
+                    class="ox-badge"
+                    th:classappend="${item.applicationStatus().name() == 'SHORTLISTED' or item.applicationStatus().name() == 'SELECTED'} ? ' ox-badge-green' : (${item.applicationStatus().name() == 'REJECTED'} ? ' ox-badge-pink' : (${item.applicationStatus().name() == 'INTERVIEW_SCHEDULED'} ? ' ox-badge-yellow' : ' ox-badge-blue'))"
+                    th:text="${'Status: ' + item.applicationStatus().name()}">APPLIED</span>
+              <form th:if="${item.applicationStatus() == null}" th:action="@{/student/jobs/apply}" method="post" class="d-flex flex-wrap gap-2 align-items-center justify-content-end">
+                <input type="hidden" name="jobId" th:value="${item.job().id}" />
+                <input type="hidden" name="redirectTo" th:value="@{/student/jobs(q=${q},workMode=${workMode})}" />
+                <input type="text" name="coverNote" class="form-control form-control-sm" style="max-width:200px;" placeholder="Optional cover note..." />
+                <button type="submit" class="btn btn-ox-blue btn-sm">Apply Now</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+</body>
+</html>

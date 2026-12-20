@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Error')}"></head>
+<body class="ox-grid-bg d-flex flex-column min-vh-100">
+
+<main class="container my-auto py-5" style="max-width:520px;">
+  <div class="text-center mb-4">
+    <div th:replace="~{fragments/layout :: brandMark(@{/})}"></div>
+  </div>
+
+  <div class="ox-card p-4 p-md-5 text-center">
+    <div class="d-inline-flex align-items-center justify-content-center mb-3"
+         style="width:48px;height:48px;background:rgba(255,213,0,0.14);border:1px solid #FFD500;color:#FFD500;font-size:1.35rem;">
+      <i class="bi bi-exclamation-diamond"></i>
+    </div>
+    <div class="ox-kicker ox-text-muted mb-1" th:text="${'HTTP ' + (status != null ? status : 500)}">HTTP ERROR</div>
+    <h1 class="h4 fw-bold mb-2" th:text="${error != null ? error : 'Something went wrong'}">Error</h1>
+    <p class="small ox-text-secondary mb-4"
+       th:text="${message != null && !#strings.isEmpty(message) ? message : 'The requested page could not be completed. Please return to your dashboard or home page.'}">
+      Details
+    </p>
+    <div class="d-flex flex-wrap justify-content-center gap-2">
+      <a th:href="@{/}" class="btn btn-ox-yellow btn-sm">Back to Home</a>
+      <a th:href="@{/login}" class="btn btn-ox-outline btn-sm">Sign In Portal</a>
+    </div>
+  </div>
+</main>
+
+</body>
+</html>

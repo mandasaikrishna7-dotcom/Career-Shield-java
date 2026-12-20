@@ -1,150 +1,116 @@
-# Career Shield — Intelligent Career, Resume & Job Recommendation Platform
+# Career Shield — Intelligent Career, Resume & Placement Platform
 
-**Career Shield** is a full-stack career intelligence web application built with **Next.js (App Router, React, TypeScript)**, **Tailwind CSS v4**, **Prisma ORM + PostgreSQL**, and a dedicated **Python FastAPI** microservice for NLP resume parsing, explainable job matching, and personalized learning roadmaps.
+**Career Shield** is a full-stack AI-powered career intelligence and placement management platform built with **Java 17**, **Spring Boot 3.4.5 (Spring MVC, Spring Security, Spring Data JPA / Hibernate)**, **Thymeleaf**, **Bootstrap 5**, and **MySQL 8.x**, featuring a **Dual AI Provider Architecture** (**Groq + Google Gemini + deterministic NLP fallback**).
 
 ---
 
-## 1. Architecture & Folder Structure
+## 1. Architecture & Directory Layout
 
 ```text
 career-shield/
-├── prisma/
-│   ├── schema.prisma              # 12 relational models (Users, StudentProfiles, RecruiterProfiles, Companies, Resumes, ExtractedSkills, Jobs, JobSkills, Applications, SavedJobs, LearningResources, Notifications)
-│   ├── migrations/0001_init/      # Initial PostgreSQL DDL migration
-│   └── seed.ts                    # Realistic sample accounts, companies, jobs, resumes & learning resources
-├── ai-service/                    # Python FastAPI AI & Resume Processing Service
-│   ├── app/
-│   │   ├── main.py                # FastAPI endpoints (/health, /parse-resume, /match-jobs, /skill-gap, /analyze-job)
-│   │   ├── nlp_engine.py          # PDF/DOCX extraction + LLM integration + deterministic NLP fallback
-│   │   └── matcher.py             # Explainable 0–100 job matching & skill-gap roadmap engine
-│   ├── tests/test_ai_service.py   # Pytest suite (6 tests)
-│   ├── pyproject.toml
-│   └── requirements.txt
-├── src/
-│   ├── app/
-│   │   ├── page.tsx               # Landing Page (syntra-hero.tsx template + live PostgreSQL stats)
-│   │   ├── login/student/         # Student & Admin Login
-│   │   ├── register/student/      # Student Registration
-│   │   ├── login/recruiter/       # Recruiter Login
-│   │   ├── register/recruiter/    # Recruiter Registration
-│   │   ├── student/               # dashboard, resume, jobs, skill-gap, roadmap, saved-jobs, applications
-│   │   ├── recruiter/             # dashboard, jobs/new, jobs/[id]/edit, applicants
-│   │   ├── admin/                 # dashboard, users, jobs
-│   │   ├── settings/              # Role-aware Profile Settings
-│   │   └── api/                   # REST API routes (auth, stats, notifications, student/*, recruiter/*, admin/*)
-│   ├── components/
-│   │   ├── ui/                    # shadcn-style components including syntra-hero.tsx
-│   │   ├── layout/DashboardShell.tsx
-│   │   └── recruiter/JobForm.tsx
-│   ├── lib/
-│   │   ├── auth.ts                # bcryptjs hashing, jose JWT HTTP-only cookies, requireRole()
-│   │   ├── prisma.ts              # Prisma client singleton
-│   │   ├── validation.ts          # Zod schemas & PDF/DOCX magic-byte signature validation
-│   │   ├── matching.ts            # Deterministic TypeScript matching & skill-gap engine
-│   │   ├── ai-client.ts           # FastAPI bridge with automatic fallback
-│   │   └── utils.ts               # cn() helper (clsx + tailwind-merge)
-│   └── middleware.ts              # Role-based route protection
-├── components.json                # shadcn CLI configuration
-├── .env.example
-└── package.json
+├── .env                          # Local environment config (gitignored; never commit)
+├── .gitignore
+├── README.md
+└── java-app/
+    ├── pom.xml                   # Maven dependencies (Spring Boot 3.4.5, PDFBox, Apache POI, MySQL, H2)
+    ├── sql/
+    │   └── schema.sql            # Complete MySQL 8.x DDL (14 relational tables)
+    └── src/
+        ├── main/
+        │   ├── java/com/careershield/
+        │   │   ├── ai/           # AiClient, GroqClient, GeminiClient, DualAiOrchestrator
+        │   │   ├── config/       # SecurityConfig, MaintenanceModeFilter, AiProperties, DataSeeder
+        │   │   ├── controller/   # Landing, Auth, Student, Recruiter, Admin, Settings, Notification, Maintenance
+        │   │   ├── entity/       # 14 JPA Entities (User, StudentProfile, Resume, ResumeFile, Job, Application, PlatformSettings, ...)
+        │   │   ├── repository/   # Spring Data JPA Repositories (@EntityGraph optimized)
+        │   │   └── service/      # StudentService, RecruiterService, AdminService, MatchingService, ResumeParserService, ...
+        │   └── resources/
+        │       ├── application.properties
+        │       ├── static/       # css/careershield.css & js/app.js (Radar SVG, 5-stage hero, theme & notifications)
+        │       └── templates/    # Thymeleaf views (index, login, register, settings, maintenance, student/*, recruiter/*, admin/*)
+        └── test/
+            ├── java/com/careershield/
+            │   ├── CareerShieldApplicationTests.java
+            │   ├── DualAiProviderTests.java
+            │   ├── MaintenanceModeTests.java
+            │   └── PortalOpenInViewIntegrationTests.java
+            └── resources/
+                └── application-test.properties
 ```
 
 ---
 
-## 2. Template & shadcn `/components/ui` Integration Notes
+## 2. Core Features by Portal
 
-- **Component Location (`src/components/ui/syntra-hero.tsx`)**:
-  Keeping shared UI primitives and templates inside `src/components/ui/` (configured via `components.json` with `"ui": "@/components/ui"`) ensures consistent shadcn CLI resolution, clean imports (`@/components/ui/syntra-hero`), and separation between domain/business components and reusable UI blocks.
-- **Dependencies**:
-  - `motion` (`motion/react`), `lucide-react`, `clsx`, `tailwind-merge` (plus `"cn": ["./src/lib/utils.ts"]` path mapping in `tsconfig.json` so `import { cn } from 'cn'` resolves cleanly).
-  - Tailwind CSS v4 (`@tailwindcss/postcss`) and TypeScript are configured in `postcss.config.mjs`, `src/app/globals.css`, and `tsconfig.json`.
-- **Props & State Design (`CoreHero`)**:
-  - `CoreHero` works with zero props (`<CoreHero />`) or customized Career Shield props (`brandName`, `headline`, `accentWord`, `body`, `primaryCtaHref`, `secondaryCtaHref`, live `metrics`, `navLinks`, `stages`).
-  - Interactive isometric core uses local Framer Motion (`motion/react`) springs for cursor tilt and stage-card expansion with `prefers-reduced-motion` support.
+### Student Portal (`/student/**`)
+- **Overview Dashboard**: Resume quality KPI, verified skill count, top match percentage, application & bookmark counters, interactive 5-axis SVG skill radar, and ranked job cards.
+- **Resume Analyzer & Original Archive**: Upload `.pdf` or `.docx` (up to 5 MB) validated via magic-byte inspection (`PDFBox` / `Apache POI`), analyzed via Groq/Gemini or deterministic fallback, with original binaries persisted in MySQL `resume_files` (`LONGBLOB`) for secure viewing/downloading/deletion.
+- **Job Search & Applications**: Search active postings by keyword and work mode, bookmark jobs, submit applications with optional cover notes, inspect explainable compatibility scores, and track or withdraw active applications.
+- **Skill Gap Radar & Learning Roadmap**: Benchmark skills against target career tracks or specific job requirements and follow curated multi-step roadmaps backed by `learning_resources`.
+
+### Recruiter Portal (`/recruiter/**`)
+- **Recruiter Dashboard & Company Profile**: Hiring KPIs, managed postings table, and editable employer/company profile.
+- **Job Publishing & Editing**: Create/edit/delete job requirements with weighted `REQUIRED` (2x) and `OPTIONAL` skills (or auto-extract skills from job descriptions).
+- **Applicant Pipeline & Candidate Dossier**: Filter applicants by job and status, inspect candidate academic profiles, cover notes, match breakdowns, parsed resume summaries, and securely view/download candidate PDF/DOCX files stored in `resume_files`.
+
+### Admin Portal (`/admin/**`)
+- **Platform Telemetry**: Real-time student/recruiter/company/job/application counters, marketplace skill-demand radar, pipeline breakdown, and recent application audit log.
+- **Platform Availability Control (Maintenance Mode)**: Database-persisted `platform_settings` toggle with explicit confirmation before enabling; blocks authenticated Student and Recruiter portals via `MaintenanceModeFilter` while preserving uninterrupted Admin access.
+- **User & Job Governance**: Filter/search users by role, suspend/activate or delete non-admin accounts, and moderate or delete job postings.
 
 ---
 
-## 3. Prerequisites & Local Installation
+## 3. Prerequisites & Local Setup
 
-Ensure the following are installed locally:
-1. **Node.js 20+** and **npm**
-2. **PostgreSQL 15+**
-3. **Python 3.10+** and **`uv`** (or `pip`)
+1. **Java 17+** (tested on JDK 17–25)
+2. **MySQL 8.x** running locally
+3. **Maven Wrapper** (`.\mvnw.cmd` included under `java-app/`)
 
-### Step 1: Configure Environment Variables
+### Step 1: Configure `.env` in `career-shield/.env`
 
-```bash
-cp .env.example .env
+Create `career-shield/.env` locally (do not commit secrets):
+
+```dotenv
+MYSQL_HOST=localhost
+MYSQL_PORT=3306
+MYSQL_DATABASE=career_shield
+MYSQL_USER=root
+MYSQL_PASSWORD=your_mysql_password
+
+AI_PROVIDER=dual
+GROQ_API_KEY=your_groq_api_key
+GROQ_MODEL=openai/gpt-oss-20b
+GROQ_BASE_URL=https://api.groq.com/openai/v1
+
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta
 ```
 
-Edit `.env` with your PostgreSQL connection string and strong `JWT_SECRET`.
-- To enable LLM-powered resume enhancement, set `AI_API_KEY`, `AI_MODEL`, and `AI_BASE_URL`.
-- Leave `AI_API_KEY=""` to use the built-in deterministic NLP rule-based analyzer.
+### Step 2: Run Tests & Build
 
-### Step 2: Install Node Dependencies & Setup Database
-
-```bash
-npm install
-npx prisma generate
-npx prisma migrate dev --name init
-npm run db:seed
+```powershell
+cd java-app
+.\mvnw.cmd test
+.\mvnw.cmd package -DskipTests
 ```
 
-### Step 3: Start the Python FastAPI AI Service
+### Step 3: Run the Application
 
-```bash
-cd ai-service
-uv sync
-uv run uvicorn app.main:app --reload --port 8000
+```powershell
+java -jar target\career-shield-1.0.0.jar
 ```
 
-### Step 4: Start the Next.js Web Application
-
-In a second terminal from the project root:
-
-```bash
-npm run dev
-```
-
-Visit `http://localhost:3000`.
+Open `http://localhost:8080`.
 
 ---
 
 ## 4. Seeded Demo Accounts
 
-After running `npm run db:seed` (password for all seeded accounts: `CareerShield@123`):
+When running against an empty database, `DataSeeder` seeds demo accounts (password: `CareerShield@123`):
 
-| Role | Email | Portal |
+| Role | Email | Portal URL |
 | --- | --- | --- |
 | **Student** | `student@careershield.ai` | `/login/student` |
 | **Recruiter** | `recruiter@apexcloud.com` | `/login/recruiter` |
-| **Admin** | `admin@careershield.ai` | `/login/student` |
-
----
-
-## 5. Testing
-
-### Python FastAPI AI & Resume Parser Tests
-
-```bash
-cd ai-service
-uv run pytest -v
-```
-
-### TypeScript Unit Tests & Typecheck
-
-```bash
-npm run typecheck
-npm test
-```
-
----
-
-## 6. Deployment Instructions
-
-1. **PostgreSQL**: Provision a managed Postgres database (Neon, Supabase, or AWS RDS) and set `DATABASE_URL`. Run `npx prisma migrate deploy` and `npm run db:seed`.
-2. **Python AI Service (`ai-service/`)**: Deploy on Render, Railway, or Fly.io with start command:
-   ```bash
-   uvicorn app.main:app --host 0.0.0.0 --port $PORT
-   ```
-3. **Next.js App**: Deploy to Vercel (or Docker/Node server). Set `DATABASE_URL`, `JWT_SECRET`, `AI_SERVICE_URL` (pointing to your deployed FastAPI URL), and optional `AI_API_KEY`. Never expose `AI_API_KEY` or `JWT_SECRET` with `NEXT_PUBLIC_`.
+| **Admin** | `admin@careershield.ai` | `/login/admin` |

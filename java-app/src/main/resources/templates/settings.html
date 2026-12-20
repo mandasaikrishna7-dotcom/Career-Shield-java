@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:replace="~{fragments/layout :: head('Account Settings')}"></head>
+<body>
+<div th:replace="~{fragments/layout :: dashboardShell('settings', 'Profile & Account Settings', ~{::section})}">
+  <section style="max-width:860px;">
+
+    <!-- STUDENT SETTINGS -->
+    <div th:if="${currentUser.role.name() == 'STUDENT'}" class="ox-card p-4 p-md-5">
+      <div class="ox-kicker" style="color:#FFD500;">STUDENT PROFILE</div>
+      <h2 class="h4 fw-bold mt-1 mb-4">Academic, Skills &amp; Links</h2>
+
+      <form th:action="@{/settings/student}" method="post" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Full Name</label>
+          <input type="text" name="fullName" class="form-control" required th:value="${currentUser.fullName}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Target Role</label>
+          <input type="text" name="targetRole" class="form-control" th:value="${studentProfile.targetRole}" />
+        </div>
+        <div class="col-12">
+          <label class="form-label ox-kicker ox-text-secondary">Professional Headline</label>
+          <input type="text" name="headline" class="form-control" th:value="${studentProfile.headline}" />
+        </div>
+        <div class="col-12">
+          <label class="form-label ox-kicker ox-text-secondary">Bio</label>
+          <textarea name="bio" rows="3" class="form-control" th:text="${studentProfile.bio}"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Phone</label>
+          <input type="text" name="phone" class="form-control" th:value="${studentProfile.phone}" placeholder="+1 (555) 010-2000" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Location</label>
+          <input type="text" name="location" class="form-control" th:value="${studentProfile.location}" placeholder="San Francisco, CA" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label ox-kicker ox-text-secondary">University</label>
+          <input type="text" name="university" class="form-control" th:value="${studentProfile.university}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label ox-kicker ox-text-secondary">Degree</label>
+          <input type="text" name="degree" class="form-control" th:value="${studentProfile.degree}" />
+        </div>
+        <div class="col-md-4">
+          <label class="form-label ox-kicker ox-text-secondary">Major</label>
+          <input type="text" name="major" class="form-control" th:value="${studentProfile.major}" placeholder="Computer Science" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label ox-kicker ox-text-secondary">Grad Year</label>
+          <input type="number" name="graduationYear" class="form-control" th:value="${studentProfile.graduationYear}" />
+        </div>
+        <div class="col-md-3">
+          <label class="form-label ox-kicker ox-text-secondary">GPA</label>
+          <input type="number" step="0.01" name="gpa" class="form-control" th:value="${studentProfile.gpa}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Portfolio URL</label>
+          <input type="url" name="portfolioUrl" class="form-control" th:value="${studentProfile.portfolioUrl}" placeholder="https://portfolio.dev" />
+        </div>
+        <div class="col-12">
+          <label class="form-label ox-kicker ox-text-secondary">Technical Skills (comma-separated)</label>
+          <input type="text" name="technicalSkillsCsv" class="form-control" th:value="${technicalSkillsCsv}" />
+        </div>
+        <div class="col-12">
+          <label class="form-label ox-kicker ox-text-secondary">Soft Skills (comma-separated)</label>
+          <input type="text" name="softSkillsCsv" class="form-control" th:value="${softSkillsCsv}" />
+        </div>
+        <div class="col-12">
+          <label class="form-label ox-kicker ox-text-secondary">Certifications (comma-separated)</label>
+          <input type="text" name="certificationsCsv" class="form-control" th:value="${certificationsCsv}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">GitHub URL</label>
+          <input type="url" name="githubUrl" class="form-control" th:value="${studentProfile.githubUrl}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">LinkedIn URL</label>
+          <input type="url" name="linkedinUrl" class="form-control" th:value="${studentProfile.linkedinUrl}" />
+        </div>
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn btn-ox-yellow">Save Student Settings</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- RECRUITER SETTINGS -->
+    <div th:if="${currentUser.role.name() == 'RECRUITER'}" class="ox-card p-4 p-md-5">
+      <div class="ox-kicker" style="color:#003CFF;">RECRUITER &amp; COMPANY PROFILE</div>
+      <h2 class="h4 fw-bold mt-1 mb-4">Organization Details</h2>
+
+      <form th:action="@{/settings/recruiter}" method="post" class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Full Name</label>
+          <input type="text" name="fullName" class="form-control" required th:value="${currentUser.fullName}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Job Title</label>
+          <input type="text" name="jobTitle" class="form-control" required th:value="${recruiterProfile.jobTitle}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Company Name</label>
+          <input type="text" name="companyName" class="form-control" required th:value="${recruiterProfile.company.name}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Industry</label>
+          <input type="text" name="industry" class="form-control" th:value="${recruiterProfile.company.industry}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Company Location</label>
+          <input type="text" name="location" class="form-control" th:value="${recruiterProfile.company.location}" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Company Size</label>
+          <input type="text" name="size" class="form-control" th:value="${recruiterProfile.company.size}" placeholder="200-500" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Phone</label>
+          <input type="text" name="phone" class="form-control" th:value="${recruiterProfile.phone}" placeholder="+1 (555) 010-3000" />
+        </div>
+        <div class="col-md-6">
+          <label class="form-label ox-kicker ox-text-secondary">Website</label>
+          <input type="url" name="website" class="form-control" th:value="${recruiterProfile.company.website}" />
+        </div>
+        <div class="col-12">
+          <label class="form-label ox-kicker ox-text-secondary">LinkedIn URL</label>
+          <input type="url" name="linkedinUrl" class="form-control" th:value="${recruiterProfile.linkedinUrl}" />
+        </div>
+        <div class="col-12">
+          <label class="form-label ox-kicker ox-text-secondary">Company Description</label>
+          <textarea name="description" rows="3" class="form-control" th:text="${recruiterProfile.company.description}"></textarea>
+        </div>
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn btn-ox-blue">Save Recruiter Settings</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- ADMIN SETTINGS -->
+    <div th:if="${currentUser.role.name() == 'ADMIN'}" class="ox-card p-4 p-md-5">
+      <div class="ox-kicker" style="color:#F52E9C;">ADMINISTRATION</div>
+      <h2 class="h4 fw-bold mt-1 mb-4">Administrator Account</h2>
+
+      <form th:action="@{/settings/admin}" method="post" class="row g-3">
+        <div class="col-md-8">
+          <label class="form-label ox-kicker ox-text-secondary">Full Name</label>
+          <input type="text" name="fullName" class="form-control" required th:value="${currentUser.fullName}" />
+        </div>
+        <div class="col-12 pt-2">
+          <button type="submit" class="btn btn-ox-yellow">Update Admin Profile</button>
+        </div>
+      </form>
+    </div>
+
+  </section>
+</div>
+</body>
+</html>

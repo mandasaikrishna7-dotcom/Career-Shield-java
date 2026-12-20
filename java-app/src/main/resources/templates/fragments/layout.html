@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en" data-theme="dark">
+<head th:fragment="head(pageTitle)">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="_csrf" th:if="${_csrf != null}" th:content="${_csrf.token}" />
+  <meta name="_csrf_header" th:if="${_csrf != null}" th:content="${_csrf.headerName}" />
+  <title th:text="${pageTitle} + ' — Career Shield'">Career Shield</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" th:href="@{/css/careershield.css}" />
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+
+<!-- Brand Mark Fragment -->
+<a th:fragment="brandMark(href)" th:href="${href}" class="d-inline-flex align-items-center gap-2 text-decoration-none">
+  <span class="d-inline-flex align-items-center justify-content-center"
+        style="width:32px;height:32px;background:#FFD500;color:#101111;border:1px solid #101111;font-weight:800;">
+    <i class="bi bi-shield-check"></i>
+  </span>
+  <span class="fw-bold text-uppercase" style="letter-spacing:-0.02em;color:var(--text-primary);font-size:1.05rem;">
+    Career<span style="color:#FFD500;">Shield</span>
+  </span>
+</a>
+
+<!-- Theme Toggle Fragment -->
+<button th:fragment="themeToggle" type="button" class="btn btn-ox-outline btn-sm d-inline-flex align-items-center gap-2" data-theme-toggle="true" aria-label="Toggle color theme">
+  <i class="bi bi-circle-half"></i>
+  <span data-theme-label="true" class="d-none d-sm-inline">Light Mode</span>
+</button>
+
+<!-- Authenticated Dashboard Shell Fragment -->
+<div th:fragment="dashboardShell(activeNav, pageHeading, content)" class="cs-shell">
+  <div id="csSidebarBackdrop" class="cs-mobile-backdrop"></div>
+
+  <!-- Sidebar -->
+  <aside id="csSidebar" class="cs-sidebar">
+    <div class="cs-sidebar-header px-3 border-bottom d-flex align-items-center justify-content-between" style="border-color:var(--border-subtle) !important;">
+      <div th:replace="~{fragments/layout :: brandMark(@{/})}"></div>
+      <button id="csSidebarClose" type="button" class="btn btn-ox-outline btn-sm d-lg-none px-2 py-1" aria-label="Close navigation menu">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <div class="cs-sidebar-kicker px-3 pt-3 pb-1">
+      <div class="ox-kicker ox-text-muted mb-1"
+           th:text="${currentUser != null ? currentUser.role.name() + ' WORKSPACE' : 'WORKSPACE'}">WORKSPACE</div>
+    </div>
+
+    <nav class="cs-sidebar-nav px-3 py-1">
+      <!-- STUDENT NAV -->
+      <th:block th:if="${currentUser != null and currentUser.role.name() == 'STUDENT'}">
+        <a th:href="@{/student/dashboard}" class="cs-sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">
+          <i class="bi bi-grid-1x2"></i><span>Overview</span>
+        </a>
+        <a th:href="@{/student/resume}" class="cs-sidebar-link" th:classappend="${activeNav == 'resume'} ? ' active'">
+          <i class="bi bi-file-earmark-text"></i><span>Resume Analyzer</span>
+        </a>
+        <a th:href="@{/student/jobs}" class="cs-sidebar-link" th:classappend="${activeNav == 'jobs'} ? ' active'">
+          <i class="bi bi-briefcase"></i><span>Recommended Jobs</span>
+        </a>
+        <a th:href="@{/student/skill-gap}" class="cs-sidebar-link" th:classappend="${activeNav == 'skill-gap'} ? ' active'">
+          <i class="bi bi-bullseye"></i><span>Skill Gap Radar</span>
+        </a>
+        <a th:href="@{/student/roadmap}" class="cs-sidebar-link" th:classappend="${activeNav == 'roadmap'} ? ' active'">
+          <i class="bi bi-signpost-split"></i><span>Learning Roadmap</span>
+        </a>
+        <a th:href="@{/student/saved-jobs}" class="cs-sidebar-link" th:classappend="${activeNav == 'saved-jobs'} ? ' active'">
+          <i class="bi bi-bookmark"></i><span>Saved Jobs</span>
+        </a>
+        <a th:href="@{/student/applications}" class="cs-sidebar-link" th:classappend="${activeNav == 'applications'} ? ' active'">
+          <i class="bi bi-check2-square"></i><span>Applications</span>
+        </a>
+        <a th:href="@{/student/settings}" class="cs-sidebar-link" th:classappend="${activeNav == 'settings'} ? ' active'">
+          <i class="bi bi-gear"></i><span>Profile &amp; Settings</span>
+        </a>
+      </th:block>
+
+      <!-- RECRUITER NAV -->
+      <th:block th:if="${currentUser != null and currentUser.role.name() == 'RECRUITER'}">
+        <a th:href="@{/recruiter/dashboard}" class="cs-sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">
+          <i class="bi bi-grid-1x2"></i><span>Recruiter Overview</span>
+        </a>
+        <a th:href="@{/recruiter/jobs/new}" class="cs-sidebar-link" th:classappend="${activeNav == 'new-job'} ? ' active'">
+          <i class="bi bi-plus-square"></i><span>Post New Job</span>
+        </a>
+        <a th:href="@{/recruiter/applicants}" class="cs-sidebar-link" th:classappend="${activeNav == 'applicants'} ? ' active'">
+          <i class="bi bi-people"></i><span>Applicant Pipeline</span>
+        </a>
+        <a th:href="@{/recruiter/settings}" class="cs-sidebar-link" th:classappend="${activeNav == 'settings'} ? ' active'">
+          <i class="bi bi-building-gear"></i><span>Company &amp; Settings</span>
+        </a>
+      </th:block>
+
+      <!-- ADMIN NAV -->
+      <th:block th:if="${currentUser != null and currentUser.role.name() == 'ADMIN'}">
+        <a th:href="@{/admin/dashboard}" class="cs-sidebar-link" th:classappend="${activeNav == 'dashboard'} ? ' active'">
+          <i class="bi bi-speedometer2"></i><span>Platform Telemetry</span>
+        </a>
+        <a th:href="@{/admin/users}" class="cs-sidebar-link" th:classappend="${activeNav == 'users'} ? ' active'">
+          <i class="bi bi-people"></i><span>User Management</span>
+        </a>
+        <a th:href="@{/admin/jobs}" class="cs-sidebar-link" th:classappend="${activeNav == 'jobs'} ? ' active'">
+          <i class="bi bi-briefcase"></i><span>Job Moderation</span>
+        </a>
+        <a th:href="@{/admin/settings}" class="cs-sidebar-link" th:classappend="${activeNav == 'settings'} ? ' active'">
+          <i class="bi bi-gear"></i><span>Admin Settings</span>
+        </a>
+      </th:block>
+    </nav>
+
+    <!-- User Footer -->
+    <div class="cs-sidebar-footer p-3 border-top" style="border-color:var(--border-subtle) !important;">
+      <div class="cs-sidebar-user-meta mb-2">
+        <div class="small fw-bold text-truncate" th:text="${currentUser != null ? currentUser.fullName : 'Guest'}">User</div>
+        <div class="small ox-text-muted text-truncate" th:text="${currentUser != null ? currentUser.email : ''}">email</div>
+      </div>
+      <form th:action="@{/logout}" method="post">
+        <button type="submit" class="btn btn-ox-outline btn-sm w-100">
+          <i class="bi bi-box-arrow-left me-1"></i> Sign Out
+        </button>
+      </form>
+    </div>
+  </aside>
+
+  <!-- Main Column -->
+  <div class="cs-main">
+    <header class="cs-topbar">
+      <div class="d-flex align-items-center gap-2 gap-md-3 min-width-0">
+        <button id="csSidebarToggle" type="button" class="btn btn-ox-outline btn-sm d-lg-none flex-shrink-0" aria-label="Open navigation menu">
+          <i class="bi bi-list"></i>
+        </button>
+        <div class="text-truncate">
+          <span class="ox-kicker d-none d-sm-inline" style="color:#FFD500;" th:text="${currentUser != null ? currentUser.role.name() : 'PORTAL'}">ROLE</span>
+          <span class="ms-sm-2 fw-bold" th:text="${pageHeading}">Dashboard</span>
+        </div>
+      </div>
+
+      <div class="d-flex align-items-center gap-2 position-relative flex-shrink-0">
+        <a th:href="@{/}" class="btn btn-ox-outline btn-sm d-none d-md-inline-flex align-items-center gap-1">
+          <i class="bi bi-house"></i> Home
+        </a>
+
+        <div th:replace="~{fragments/layout :: themeToggle}"></div>
+
+        <!-- Unread Notifications Bell -->
+        <div class="position-relative">
+          <button id="csNotifBell" type="button" class="btn btn-ox-outline btn-sm position-relative" aria-label="Notifications">
+            <i class="bi bi-bell"></i>
+            <span id="csNotifBadge"
+                  th:classappend="${unreadCount == 0} ? ' d-none'"
+                  class="position-absolute fw-bold font-mono"
+                  style="top:-5px;right:-5px;background:#F52E9C;color:#101111;font-size:0.65rem;line-height:1;padding:0.2rem 0.38rem;border:1px solid #101111;"
+                  th:text="${unreadCount}">0</span>
+          </button>
+
+          <div id="csNotifMenu" class="cs-notif-menu d-none">
+            <div class="d-flex align-items-center justify-content-between p-3 border-bottom" style="border-color:var(--border-subtle) !important;">
+              <span class="ox-kicker">Unread Notifications</span>
+              <button id="csNotifMarkAll" type="button" class="btn btn-link btn-sm p-0 text-decoration-none" style="color:#FFD500;font-size:0.72rem;">
+                Mark all read
+              </button>
+            </div>
+            <div id="csNotifList" style="max-height:320px;overflow-y:auto;">
+              <div th:if="${#lists.isEmpty(unreadNotifications)}" class="p-4 text-center ox-text-muted small">
+                All notifications read.
+              </div>
+              <div th:each="n : ${unreadNotifications}"
+                   class="cs-notif-item"
+                   th:attr="data-id=${n.id},data-link=${n.link}">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                  <div class="fw-bold small" th:text="${n.title}">Title</div>
+                  <span class="ox-badge ox-badge-yellow" th:text="${n.type}">INFO</span>
+                </div>
+                <div class="small ox-text-secondary mt-1" th:text="${n.message}">Message</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-3 p-md-4 flex-grow-1">
+      <!-- Flash Alerts -->
+      <div th:if="${successMessage != null}" class="alert ox-card mb-4 d-flex align-items-center justify-content-between" style="border-color:#00C875;border-left:4px solid #00C875;">
+        <div><i class="bi bi-check-circle-fill me-2" style="color:#00C875;"></i><span th:text="${successMessage}">Success</span></div>
+      </div>
+      <div th:if="${errorMessage != null}" class="alert ox-card mb-4 d-flex align-items-center justify-content-between" style="border-color:#F52E9C;border-left:4px solid #F52E9C;">
+        <div><i class="bi bi-exclamation-triangle-fill me-2" style="color:#F52E9C;"></i><span th:text="${errorMessage}">Error</span></div>
+      </div>
+
+      <div th:replace="${content}">Content</div>
+    </main>
+
+    <footer class="cs-footer px-3 px-md-4 py-3 small ox-text-muted d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>Career Shield &mdash; Intelligent Placement &amp; Career Analytics</span>
+      <span class="font-mono" th:text="${currentUser != null ? 'Active Session: ' + currentUser.role.name() : 'MySQL 8 · Spring Boot MVC'}">MySQL 8 · Spring Boot MVC</span>
+    </footer>
+  </div>
+</div>
+
+</body>
+</html>
