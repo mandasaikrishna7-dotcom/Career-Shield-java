@@ -4,6 +4,50 @@
 
 ---
 
+## Technology Stack
+
+### Backend
+- **Java 17** (`maven.compiler.release` 17) — Core application runtime and backend language.
+- **Spring Boot 3.4.5** (`spring-boot-starter-parent`) — Application framework, auto-configuration, and embedded Tomcat server.
+- **Spring Web / Spring MVC** (`spring-boot-starter-web`) — Server-rendered MVC controllers, REST notification APIs, multipart upload handling, and Jackson JSON serialization.
+- **Spring Validation** (`spring-boot-starter-validation`) — Request and domain validation support.
+- **Apache PDFBox 3.0.3** (`org.apache.pdfbox:pdfbox`) — Native Java text extraction and PDF signature verification for uploaded resumes.
+- **Apache POI 5.3.0** (`org.apache.poi:poi-ooxml`) — Native Java DOCX parsing (`XWPFDocument` / `XWPFWordExtractor`).
+
+### Frontend
+- **Thymeleaf** (`spring-boot-starter-thymeleaf`, `thymeleaf-extras-springsecurity6`) — Server-side HTML template engine with Spring Security integration.
+- **HTML5 & CSS3** (`careershield.css`) — Responsive multi-portal layouts with Dark/Light theme switching, Space Grotesk typography, and JetBrains Mono labels.
+- **Bootstrap 5.3.3 & Bootstrap Icons 1.11.3** — Responsive grid system, navigation shell, and iconography.
+- **Vanilla JavaScript** (`app.js`) — Interactive SVG skill radar charts, 5-stage isometric landing core, notification polling/read-state controls, and mobile sidebar drawer toggle.
+
+### Database
+- **MySQL 8.x** (`com.mysql:mysql-connector-j`) — Primary relational database across 14 tables (`users`, `student_profiles`, `recruiter_profiles`, `companies`, `resumes`, `resume_files`, `extracted_skills`, `jobs`, `job_skills`, `applications`, `saved_jobs`, `learning_resources`, `notifications`, `platform_settings`).
+- **H2 Database** (`com.h2database:h2`, `test` scope in `MODE=MySQL`) — Isolated in-memory database used for automated integration tests.
+
+### Authentication and Security
+- **Spring Security** (`spring-boot-starter-security`) — Role-based access control (`STUDENT`, `RECRUITER`, `ADMIN`, `OAUTH_PENDING`), CSRF protection, cookie-based HTTP sessions, session fixation protection (`changeSessionId`), and `/403` access-denied handling.
+- **Google OAuth 2.0 / OpenID Connect** (`spring-boot-starter-oauth2-client`) — Verified Google identity sign-in (`openid`, `profile`, `email`) with safe first-time Student/Recruiter role onboarding (`CustomOidcUserService`).
+- **BCrypt Password Hashing** (`BCryptPasswordEncoder`, strength `12`) — Password hashing for local credentials.
+- **Maintenance Mode Filter** (`MaintenanceModeFilter`) — Backend `OncePerRequestFilter` enforcing database-persisted platform availability restrictions on student and recruiter routes.
+
+### ORM and Persistence
+- **Spring Data JPA** (`spring-boot-starter-data-jpa`) — Repository abstractions with `@EntityGraph` query optimization for `open-in-view=false`.
+- **Hibernate ORM** — Entity-to-table mapping, custom JSON attribute converters, and MySQL `LONGBLOB` binary persistence (`ResumeFile` mapped to `resume_files`).
+
+### AI Integration
+- **Dual AI Orchestrator** (`DualAiOrchestrator`) — Configurable multi-provider client (`dual`, `groq`, `gemini`, `rule-based`) over Java's built-in `HttpClient`.
+- **Groq** (`openai/gpt-oss-20b` via OpenAI-compatible structured JSON output endpoint) — Primary LLM provider for resume analysis, job-description parsing, match explanations, and career guidance.
+- **Google Gemini** (`gemini-3.5-flash-lite` via `generateContent` REST API) — Secondary / automatic fallback LLM provider.
+- **Deterministic NLP & Matching Engine** (`ResumeParserService`, `MatchingService`) — Rule-based skill extraction and weighted 5-axis match scoring fallback.
+
+### Build and Development Tools
+- **Apache Maven 3.9.9** (`mvnw` / `mvnw.cmd` Maven Wrapper 3.3.4) — Dependency management, test execution, and packaging.
+- **Spring Boot Maven Plugin 3.4.5** — Executable fat-JAR packaging (`career-shield-1.0.0.jar`).
+- **JUnit 5, Spring Boot Test & Spring Security Test** (`spring-boot-starter-test`, `spring-security-test`) — Automated `MockMvc` controller, OAuth2, maintenance mode, and JPA integration tests.
+- **`.env` & `.env.example`** — Externalized configuration loaded at startup by `CareerShieldApplication`.
+
+---
+
 ## 1. Architecture & Directory Layout
 
 ```text
