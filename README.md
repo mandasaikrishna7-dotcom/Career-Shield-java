@@ -53,10 +53,30 @@
 ```text
 career-shield/
 ├── .env                          # Local environment config (gitignored; never commit)
+├── .env.example                  # Safe environment placeholder template
 ├── .gitignore
 ├── README.md
-└── java-app/
-    ├── pom.xml                   # Maven dependencies (Spring Boot 3.4.5, PDFBox, Apache POI, MySQL, H2)
+├── frontend/                     # All UI templates, CSS, and client-side JavaScript
+│   ├── static/
+│   │   ├── css/careershield.css  # OpportunityX Dark/Light theme & responsive dashboard shell
+│   │   └── js/app.js             # Interactive SVG radar, 5-stage hero, notifications & sidebar
+│   └── templates/                # Thymeleaf HTML views
+│       ├── index.html
+│       ├── login.html
+│       ├── oauth-complete.html
+│       ├── register-student.html
+│       ├── register-recruiter.html
+│       ├── settings.html
+│       ├── maintenance.html
+│       ├── 403.html
+│       ├── error.html
+│       ├── fragments/layout.html
+│       ├── admin/                # dashboard.html, users.html, jobs.html
+│       ├── recruiter/            # dashboard.html, job-form.html, applicants.html, applicant-detail.html
+│       └── student/              # dashboard.html, resume.html, jobs.html, skill-gap.html, roadmap.html, saved-jobs.html, applications.html
+└── backend/                      # Spring Boot 3.4.5 Maven backend & database layer
+    ├── pom.xml                   # Maven dependencies + frontend resource packaging
+    ├── mvnw / mvnw.cmd           # Maven Wrapper 3.3.4 (Apache Maven 3.9.9)
     ├── sql/
     │   └── schema.sql            # Complete MySQL 8.x DDL (14 relational tables)
     └── src/
@@ -67,17 +87,18 @@ career-shield/
         │   │   ├── controller/   # Landing, Auth, Student, Recruiter, Admin, Settings, Notification, Maintenance
         │   │   ├── entity/       # 14 JPA Entities (User, StudentProfile, Resume, ResumeFile, Job, Application, PlatformSettings, ...)
         │   │   ├── repository/   # Spring Data JPA Repositories (@EntityGraph optimized)
-        │   │   └── service/      # StudentService, RecruiterService, AdminService, MatchingService, ResumeParserService, ...
+        │   │   ├── security/     # CareerShieldOidcUser, PendingOAuthUser
+        │   │   └── service/      # StudentService, RecruiterService, AdminService, MatchingService, ResumeParserService, CustomOidcUserService, ...
         │   └── resources/
-        │       ├── application.properties
-        │       ├── static/       # css/careershield.css & js/app.js (Radar SVG, 5-stage hero, theme & notifications)
-        │       └── templates/    # Thymeleaf views (index, login, register, settings, maintenance, student/*, recruiter/*, admin/*)
+        │       └── application.properties
         └── test/
             ├── java/com/careershield/
             │   ├── CareerShieldApplicationTests.java
             │   ├── DualAiProviderTests.java
+            │   ├── GoogleOAuthIntegrationTests.java
             │   ├── MaintenanceModeTests.java
-            │   └── PortalOpenInViewIntegrationTests.java
+            │   ├── PortalOpenInViewIntegrationTests.java
+            │   └── ResumeStorageAndPortalAuditTests.java
             └── resources/
                 └── application-test.properties
 ```
@@ -108,7 +129,7 @@ career-shield/
 
 1. **Java 17+** (tested on JDK 17–25)
 2. **MySQL 8.x** running locally
-3. **Maven Wrapper** (`.\mvnw.cmd` included under `java-app/`)
+3. **Maven Wrapper** (`.\mvnw.cmd` included under `backend/`)
 
 ### Step 1: Configure `.env` in `career-shield/.env`
 
@@ -134,7 +155,7 @@ GEMINI_BASE_URL=https://generativelanguage.googleapis.com/v1beta
 ### Step 2: Run Tests & Build
 
 ```powershell
-cd java-app
+cd backend
 .\mvnw.cmd test
 .\mvnw.cmd package -DskipTests
 ```
