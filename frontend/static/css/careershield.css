@@ -341,7 +341,8 @@ code {
   left: 0;
   height: 100vh;
   height: 100dvh;
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   z-index: 45;
 }
 
@@ -358,8 +359,20 @@ code {
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
-  overflow: hidden;
-  flex-shrink: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  flex: 1 1 auto;
+}
+
+.cs-sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.cs-sidebar-nav::-webkit-scrollbar-thumb {
+  background-color: var(--border-strong);
 }
 
 .cs-sidebar-footer {
@@ -804,4 +817,14 @@ code {
 
 .cs-mobile-backdrop {
   display: none;
+}
+
+@media (max-width: 399.98px) {
+  .ox-header-actions {
+    width: 100%;
+  }
+  .ox-header-actions .btn {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.72rem;
+  }
 }
