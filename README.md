@@ -196,7 +196,7 @@ When running against an empty database, `DataSeeder` seeds demo accounts (passwo
 
 
 
-\## Career Shield – Project Flowchart
+\## Career Shield - Project Flowchart
 
 
 
@@ -204,7 +204,7 @@ When running against an empty database, `DataSeeder` seeds demo accounts (passwo
 
 flowchart TD
 
-&#x20;   A(\[Start]) --> B\[Login / Register]
+&#x20;   A\[Start] --> B\[Login or Register]
 
 &#x20;   B --> C{User Role}
 
@@ -254,23 +254,13 @@ flowchart TD
 
 
 
-&#x20;   D6 --> G(\[Logout])
+&#x20;   D6 --> G\[Logout]
 
 &#x20;   E5 --> G
 
 &#x20;   F4 --> G
 
-
-
-&#x20;   style A fill:#16a34a,color:#fff
-
-&#x20;   style G fill:#16a34a,color:#fff
-
-&#x20;   style D fill:#2563eb,color:#fff
-
-&#x20;   style E fill:#7c3aed,color:#fff
-
-&#x20;   style F fill:#dc2626,color:#fff
+&#x20;   G --> H\[End]
 
 ```
 
