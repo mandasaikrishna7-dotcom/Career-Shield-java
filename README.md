@@ -24,12 +24,12 @@
 
 ### Database
 
-* **MySQL 8.x** (`com.mysql:mysql-connector-j`) — Primary relational database across 14 tables (`users`, `student\_profiles`, `recruiter\_profiles`, `companies`, `resumes`, `resume\_files`, `extracted\_skills`, `jobs`, `job\_skills`, `applications`, `saved\_jobs`, `learning\_resources`, `notifications`, `platform\_settings`).
+* **MySQL 8.x** (`com.mysql:mysql-connector-j`) — Primary relational database across 14 tables (`users`, `student\\\_profiles`, `recruiter\\\_profiles`, `companies`, `resumes`, `resume\\\_files`, `extracted\\\_skills`, `jobs`, `job\\\_skills`, `applications`, `saved\\\_jobs`, `learning\\\_resources`, `notifications`, `platform\\\_settings`).
 * **H2 Database** (`com.h2database:h2`, `test` scope in `MODE=MySQL`) — Isolated in-memory database used for automated integration tests.
 
 ### Authentication and Security
 
-* **Spring Security** (`spring-boot-starter-security`) — Role-based access control (`STUDENT`, `RECRUITER`, `ADMIN`, `OAUTH\_PENDING`), CSRF protection, cookie-based HTTP sessions, session fixation protection (`changeSessionId`), and `/403` access-denied handling.
+* **Spring Security** (`spring-boot-starter-security`) — Role-based access control (`STUDENT`, `RECRUITER`, `ADMIN`, `OAUTH\\\_PENDING`), CSRF protection, cookie-based HTTP sessions, session fixation protection (`changeSessionId`), and `/403` access-denied handling.
 * **Google OAuth 2.0 / OpenID Connect** (`spring-boot-starter-oauth2-client`) — Verified Google identity sign-in (`openid`, `profile`, `email`) with safe first-time Student/Recruiter role onboarding (`CustomOidcUserService`).
 * **BCrypt Password Hashing** (`BCryptPasswordEncoder`, strength `12`) — Password hashing for local credentials.
 * **Maintenance Mode Filter** (`MaintenanceModeFilter`) — Backend `OncePerRequestFilter` enforcing database-persisted platform availability restrictions on student and recruiter routes.
@@ -37,7 +37,7 @@
 ### ORM and Persistence
 
 * **Spring Data JPA** (`spring-boot-starter-data-jpa`) — Repository abstractions with `@EntityGraph` query optimization for `open-in-view=false`.
-* **Hibernate ORM** — Entity-to-table mapping, custom JSON attribute converters, and MySQL `LONGBLOB` binary persistence (`ResumeFile` mapped to `resume\_files`).
+* **Hibernate ORM** — Entity-to-table mapping, custom JSON attribute converters, and MySQL `LONGBLOB` binary persistence (`ResumeFile` mapped to `resume\\\_files`).
 
 ### AI Integration
 
@@ -65,8 +65,8 @@ career-shield/
 ├── README.md
 ├── frontend/                     # All UI templates, CSS, and client-side JavaScript
 │   ├── static/
-│   │   ├── css/careershield.css  # OpportunityX Dark/Light theme \& responsive dashboard shell
-│   │   └── js/app.js             # Interactive SVG radar, 5-stage hero, notifications \& sidebar
+│   │   ├── css/careershield.css  # OpportunityX Dark/Light theme \\\& responsive dashboard shell
+│   │   └── js/app.js             # Interactive SVG radar, 5-stage hero, notifications \\\& sidebar
 │   └── templates/                # Thymeleaf HTML views
 │       ├── index.html
 │       ├── login.html
@@ -81,7 +81,7 @@ career-shield/
 │       ├── admin/                # dashboard.html, users.html, jobs.html
 │       ├── recruiter/            # dashboard.html, job-form.html, applicants.html, applicant-detail.html
 │       └── student/              # dashboard.html, resume.html, jobs.html, skill-gap.html, roadmap.html, saved-jobs.html, applications.html
-└── backend/                      # Spring Boot 3.4.5 Maven backend \& database layer
+└── backend/                      # Spring Boot 3.4.5 Maven backend \\\& database layer
     ├── pom.xml                   # Maven dependencies + frontend resource packaging
     ├── mvnw / mvnw.cmd           # Maven Wrapper 3.3.4 (Apache Maven 3.9.9)
     ├── sql/
@@ -114,23 +114,23 @@ career-shield/
 
 ## 2\. Core Features by Portal
 
-### Student Portal (`/student/\*\*`)
+### Student Portal (`/student/\\\*\\\*`)
 
 * **Overview Dashboard**: Resume quality KPI, verified skill count, top match percentage, application \& bookmark counters, interactive 5-axis SVG skill radar, and ranked job cards.
-* **Resume Analyzer \& Original Archive**: Upload `.pdf` or `.docx` (up to 5 MB) validated via magic-byte inspection (`PDFBox` / `Apache POI`), analyzed via Groq/Gemini or deterministic fallback, with original binaries persisted in MySQL `resume\_files` (`LONGBLOB`) for secure viewing/downloading/deletion.
+* **Resume Analyzer \& Original Archive**: Upload `.pdf` or `.docx` (up to 5 MB) validated via magic-byte inspection (`PDFBox` / `Apache POI`), analyzed via Groq/Gemini or deterministic fallback, with original binaries persisted in MySQL `resume\\\_files` (`LONGBLOB`) for secure viewing/downloading/deletion.
 * **Job Search \& Applications**: Search active postings by keyword and work mode, bookmark jobs, submit applications with optional cover notes, inspect explainable compatibility scores, and track or withdraw active applications.
-* **Skill Gap Radar \& Learning Roadmap**: Benchmark skills against target career tracks or specific job requirements and follow curated multi-step roadmaps backed by `learning\_resources`.
+* **Skill Gap Radar \& Learning Roadmap**: Benchmark skills against target career tracks or specific job requirements and follow curated multi-step roadmaps backed by `learning\\\_resources`.
 
-### Recruiter Portal (`/recruiter/\*\*`)
+### Recruiter Portal (`/recruiter/\\\*\\\*`)
 
 * **Recruiter Dashboard \& Company Profile**: Hiring KPIs, managed postings table, and editable employer/company profile.
 * **Job Publishing \& Editing**: Create/edit/delete job requirements with weighted `REQUIRED` (2x) and `OPTIONAL` skills (or auto-extract skills from job descriptions).
-* **Applicant Pipeline \& Candidate Dossier**: Filter applicants by job and status, inspect candidate academic profiles, cover notes, match breakdowns, parsed resume summaries, and securely view/download candidate PDF/DOCX files stored in `resume\_files`.
+* **Applicant Pipeline \& Candidate Dossier**: Filter applicants by job and status, inspect candidate academic profiles, cover notes, match breakdowns, parsed resume summaries, and securely view/download candidate PDF/DOCX files stored in `resume\\\_files`.
 
-### Admin Portal (`/admin/\*\*`)
+### Admin Portal (`/admin/\\\*\\\*`)
 
 * **Platform Telemetry**: Real-time student/recruiter/company/job/application counters, marketplace skill-demand radar, pipeline breakdown, and recent application audit log.
-* **Platform Availability Control (Maintenance Mode)**: Database-persisted `platform\_settings` toggle with explicit confirmation before enabling; blocks authenticated Student and Recruiter portals via `MaintenanceModeFilter` while preserving uninterrupted Admin access.
+* **Platform Availability Control (Maintenance Mode)**: Database-persisted `platform\\\_settings` toggle with explicit confirmation before enabling; blocks authenticated Student and Recruiter portals via `MaintenanceModeFilter` while preserving uninterrupted Admin access.
 * **User \& Job Governance**: Filter/search users by role, suspend/activate or delete non-admin accounts, and moderate or delete job postings.
 
 \---
@@ -139,41 +139,41 @@ career-shield/
 
 1. **Java 17+** (tested on JDK 17–25)
 2. **MySQL 8.x** running locally
-3. **Maven Wrapper** (`.\\mvnw.cmd` included under `backend/`)
+3. **Maven Wrapper** (`.\\\\mvnw.cmd` included under `backend/`)
 
 ### Step 1: Configure `.env` in `career-shield/.env`
 
 Create `career-shield/.env` locally (do not commit secrets):
 
 ```dotenv
-MYSQL\_HOST=localhost
-MYSQL\_PORT=3306
-MYSQL\_DATABASE=career\_shield
-MYSQL\_USER=root
-MYSQL\_PASSWORD=your\_mysql\_password
+MYSQL\\\_HOST=localhost
+MYSQL\\\_PORT=3306
+MYSQL\\\_DATABASE=career\\\_shield
+MYSQL\\\_USER=root
+MYSQL\\\_PASSWORD=your\\\_mysql\\\_password
 
-AI\_PROVIDER=dual
-GROQ\_API\_KEY=your\_groq\_api\_key
-GROQ\_MODEL=openai/gpt-oss-20b
-GROQ\_BASE\_URL=https://api.groq.com/openai/v1
+AI\\\_PROVIDER=dual
+GROQ\\\_API\\\_KEY=your\\\_groq\\\_api\\\_key
+GROQ\\\_MODEL=openai/gpt-oss-20b
+GROQ\\\_BASE\\\_URL=https://api.groq.com/openai/v1
 
-GEMINI\_API\_KEY=your\_gemini\_api\_key
-GEMINI\_MODEL=gemini-3.5-flash-lite
-GEMINI\_BASE\_URL=https://generativelanguage.googleapis.com/v1beta
+GEMINI\\\_API\\\_KEY=your\\\_gemini\\\_api\\\_key
+GEMINI\\\_MODEL=gemini-3.5-flash-lite
+GEMINI\\\_BASE\\\_URL=https://generativelanguage.googleapis.com/v1beta
 ```
 
 ### Step 2: Run Tests \& Build
 
 ```powershell
 cd backend
-.\\mvnw.cmd test
-.\\mvnw.cmd package -DskipTests
+.\\\\mvnw.cmd test
+.\\\\mvnw.cmd package -DskipTests
 ```
 
 ### Step 3: Run the Application
 
 ```powershell
-java -jar target\\career-shield-1.0.0.jar
+java -jar target\\\\career-shield-1.0.0.jar
 ```
 
 Open `http://localhost:8080`.
@@ -210,11 +210,11 @@ flowchart TD
 
 
 
-&#x20;   C -->|Student| D\[Student Dashboard]
+&#x20;   C --> D\[Student Dashboard]
 
-&#x20;   C -->|Recruiter| E\[Recruiter Dashboard]
+&#x20;   C --> E\[Recruiter Dashboard]
 
-&#x20;   C -->|Admin| F\[Admin Dashboard]
+&#x20;   C --> F\[Admin Dashboard]
 
 
 
@@ -224,23 +224,19 @@ flowchart TD
 
 &#x20;   D2 --> D3\[Skill Gap Identification]
 
-&#x20;   D3 --> D4\[Job Recommendations]
+&#x20;   D3 --> D4\[Job Matching]
 
-&#x20;   D4 --> D5\[Apply for Jobs]
-
-&#x20;   D5 --> D6\[Track Application Status]
+&#x20;   D4 --> D5\[Apply and Track Jobs]
 
 
 
-&#x20;   E --> E1\[Manage Company Profile]
+&#x20;   E --> E1\[Manage Company]
 
 &#x20;   E1 --> E2\[Post Jobs]
 
-&#x20;   E2 --> E3\[View Applicants]
+&#x20;   E2 --> E3\[Rank Applicants]
 
-&#x20;   E3 --> E4\[Rank Candidates]
-
-&#x20;   E4 --> E5\[Update Application Status]
+&#x20;   E3 --> E4\[Update Status]
 
 
 
@@ -254,13 +250,11 @@ flowchart TD
 
 
 
-&#x20;   D6 --> G\[Logout]
+&#x20;   D5 --> G\[Logout]
 
-&#x20;   E5 --> G
+&#x20;   E4 --> G
 
 &#x20;   F4 --> G
-
-&#x20;   G --> H\[End]
 
 ```
 
